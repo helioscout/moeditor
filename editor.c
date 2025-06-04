@@ -9,6 +9,7 @@
 #include "systems.c"
 #include "loader.c"
 #include "helpers.c"
+#include "gui.c"
 
 int main() {
 	ecs_world_t* world = ecs_init();
@@ -19,8 +20,9 @@ int main() {
 
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 	SetTraceLogLevel(LOG_WARNING | LOG_ERROR | LOG_FATAL);
-	InitWindow(DISPLAY_WIDTH, DISPLAY_HEIGHT, "mospace");
+	InitWindow(DISPLAY_WIDTH, DISPLAY_HEIGHT, "moeditor");
 	SetTargetFPS(60);
+	GuiLoadStyleCyber();
 
 	register_components(world);
 	register_resources(world, &camera);
@@ -28,7 +30,7 @@ int main() {
 	
 	while (!WindowShouldClose()) {
 		BeginDrawing();
-		ClearBackground(DARKGRAY);
+		ClearBackground(BLACK);
 		BeginMode2D(camera);
 		
 		ecs_progress(world, 0.0f);

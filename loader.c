@@ -17,7 +17,7 @@ static int sql_sprites(void *data, int count, char **fields, char **cols){
 	char *label;
 	char *file_name;
 	
-	for (int i = 0; i < count; i++) {
+	for (size_t i = 0; i < count; i++) {
 		if (strcmp(cols[i], "key") == 0) key = fields[i];
 		else if (strcmp(cols[i], "label") == 0) label = fields[i];
 		else if (strcmp(cols[i], "file_name") == 0) file_name = fields[i];
@@ -46,12 +46,46 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 	}
 
 	sqlite3_close(db);
+
+	window_t *w_map = malloc(sizeof(window_t));
+	window_t *w_properties = malloc(sizeof(window_t));
+	window_t *w_control = malloc(sizeof(window_t));
+
+	*w_map = (window_t) {
+		.position	= { .x = 10, .y = 10 },
+		.size		= { .x = 200, .y = 200 },
+		.minimized	= false,
+		.moving		= false,
+		.resizing	= false
+	};
+	
+	*w_properties = (window_t) {
+		.position	= { .x = 10, .y = 220 },
+		.size		= { .x = 200, .y = 200 },
+		.minimized	= false,
+		.moving		= false,
+		.resizing	= false
+	};
+	
+	*w_control = (window_t) {
+		.position	= { .x = 10, .y = 430 },
+		.size		= { .x = 200, .y = 200 },
+		.minimized	= false,
+		.moving		= false,
+		.resizing	= false
+	};
 	
 	ecs_singleton_set(world, AppState, {
-	    .camera = camera,
-		.screen = Menu,
-		.actions = Nothing,
-		.position = (Vector2) { .x = DISPLAY_CENTER_X, .y = DISPLAY_CENTER_Y },
-		.fullscren = false
+	    .camera		= camera,
+		.screen		= EditingWorld,
+		.actions	= Nothing,
+		.position	= (Vector2) { .x = DISPLAY_CENTER_X, .y = DISPLAY_CENTER_Y },
+		.fullscren	= false
+	});
+
+	ecs_singleton_set(world, AppGui, {
+		.w_map		  = w_map,
+		.w_properties = w_properties,
+		.w_control	  = w_control
 	});
 }

@@ -38,7 +38,23 @@ typedef struct AppState {
 	bool fullscren;
 } AppState;
 
+typedef struct window_t {
+	Vector2 position;
+	Vector2 size;
+	Vector2 scroll;
+	bool minimized;
+	bool moving;
+	bool resizing;
+} window_t;
+
+typedef struct AppGui {
+	window_t* w_map;
+	window_t* w_properties;
+	window_t* w_control;
+} AppGui;
+
 ECS_COMPONENT_DECLARE(AppState);
+ECS_COMPONENT_DECLARE(AppGui);
 ECS_COMPONENT_DECLARE(Sprite);
 ECS_COMPONENT_DECLARE(Position);
 ECS_COMPONENT_DECLARE(Rotation);
@@ -49,6 +65,7 @@ ECS_TAG_DECLARE(Enemy);
 
 void register_components(ecs_world_t *world) {
 	ECS_COMPONENT_DEFINE(world, AppState);
+	ECS_COMPONENT_DEFINE(world, AppGui);
 	ECS_COMPONENT_DEFINE(world, Sprite);
 	ECS_COMPONENT_DEFINE(world, Position);
 	ECS_COMPONENT_DEFINE(world, Rotation);

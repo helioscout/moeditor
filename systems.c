@@ -1,16 +1,20 @@
 #pragma once
 
+#include <stdlib.h>
+
 #include <raylib.h>
 #include <flecs.h>
 
 #include "components.c"
 #include "sprites.c"
+#include "gui.c"
 
 typedef struct systems_t {
 	ecs_entity_t control;
 	ecs_entity_t actions;
 	ecs_entity_t camera;
 	ecs_entity_t draw;
+	ecs_entity_t gui;
 	ecs_entity_t destroy;
 } systems_t;
 
@@ -39,9 +43,27 @@ void actions(ecs_iter_t *iter) {
 	// printf("actions\n");
 }
 
+void gui(ecs_iter_t *iter) {
+	AppState *state = ecs_field(iter, AppState, 0);
+	AppGui *gui = ecs_field(iter, AppGui, 1);
+
+	gui_draw(state, gui);
+
+	// printf("gui\n");
+}
+
 void destroy(ecs_iter_t *iter) {
 	sprites_destroy();
 
+	while (ecs_query_next(iter)) {
+		AppState *state = ecs_field(iter, AppState, 0);
+		AppGui *gui = ecs_field(iter, AppGui, 1);
+
+		free(gui->w_map);
+		free(gui->w_properties);
+		free(gui->w_control);
+	}
+	
 	// printf("destroy");
 }
 
@@ -68,19 +90,34 @@ systems_t register_systems(ecs_world_t *world) {
 		.callback = actions
 	});
 
+	ecs_entity_t _gui = ecs_system(world, {
+		.entity = ecs_entity(world, {
+			.name = "gui",
+			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
+		}),
+		.query.terms = {
+			{ ecs_id(AppState), .src = ecs_id(AppState) },
+			{ ecs_id(AppGui),	.src = ecs_id(AppGui) }
+		},
+		.callback = gui
+	});
+
 	ecs_entity_t _destroy = ecs_system(world, {
 		.entity = ecs_entity(world, {
 			.name = "destroy"
 		}),
 		.query.terms = {
-			{ ecs_id(AppState), .src = ecs_id(AppState) }
+			{ ecs_id(AppState), .src = ecs_id(AppState) },
+			{ ecs_id(AppGui),	.src = ecs_id(AppGui) }
 		},
-		.run = destroy
+		.run = destroy,
+		.immediate = true
 	});
 
 	return (systems_t) {
 		.control	= _control,
 		.actions	= _actions,
+		.gui		= _gui,
 		.destroy	= _destroy
 	};
 }
