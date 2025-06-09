@@ -59,9 +59,16 @@ void destroy(ecs_iter_t *iter) {
 		AppState *state = ecs_field(iter, AppState, 0);
 		AppGui *gui = ecs_field(iter, AppGui, 1);
 
+		free(state->map->label);
+		free(state->map);
+
+		free(gui->gui_world->width_text);
+		free(gui->gui_world->height_text);
+
 		free(gui->w_map);
 		free(gui->w_properties);
 		free(gui->w_control);
+		free(gui->gui_world);
 	}
 	
 	// printf("destroy");
@@ -74,7 +81,7 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ ecs_id(AppState), .src = ecs_id(AppState) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) }
 		},
 		.callback = control
 	});
@@ -85,7 +92,7 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ ecs_id(AppState), .src = ecs_id(AppState) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) }
 		},
 		.callback = actions
 	});
@@ -96,8 +103,8 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ ecs_id(AppState), .src = ecs_id(AppState) },
-			{ ecs_id(AppGui),	.src = ecs_id(AppGui) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	.src.id = ecs_id(AppGui) }
 		},
 		.callback = gui
 	});
@@ -107,8 +114,8 @@ systems_t register_systems(ecs_world_t *world) {
 			.name = "destroy"
 		}),
 		.query.terms = {
-			{ ecs_id(AppState), .src = ecs_id(AppState) },
-			{ ecs_id(AppGui),	.src = ecs_id(AppGui) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	.src.id = ecs_id(AppGui) }
 		},
 		.run = destroy,
 		.immediate = true

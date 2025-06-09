@@ -10,14 +10,13 @@
 
 #include "components.c"
 #include "sprites.c"
-#include "helpers.c"
 
-static int sql_sprites(void *data, int count, char **fields, char **cols){
+static int sql_sprites([[maybe_unused]] void *data, int count, char **fields, char **cols){
 	char *key;
 	char *label;
 	char *file_name;
 	
-	for (size_t i = 0; i < count; i++) {
+	for (size_t i = 0; i < (size_t)count; i++) {
 		if (strcmp(cols[i], "key") == 0) key = fields[i];
 		else if (strcmp(cols[i], "label") == 0) label = fields[i];
 		else if (strcmp(cols[i], "file_name") == 0) file_name = fields[i];
@@ -47,13 +46,33 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 
 	sqlite3_close(db);
 
+	world_t *map = malloc(sizeof(world_t));
+	char *label = malloc(strlen("simple space") + 1);
+	char *width_text = malloc(8);
+	char *height_text = malloc(8);
+
+	strcpy(label, "simple space");
+	
+	*map = (world_t) {
+		.id		  = 0,
+		.label	  = label,
+		.width	  = 500000,
+		.height	  = 500000,
+		.position = (Vector2) { .x = 0, .y = 0 }
+	};
+
+	sprintf(width_text, "%.0f", map->width);
+	sprintf(height_text, "%.0f", map->height);
+
 	window_t *w_map = malloc(sizeof(window_t));
 	window_t *w_properties = malloc(sizeof(window_t));
 	window_t *w_control = malloc(sizeof(window_t));
 
+	gui_world_t *gui_world = malloc(sizeof(gui_world_t));
+	
 	*w_map = (window_t) {
 		.position	= { .x = 10, .y = 10 },
-		.size		= { .x = 200, .y = 200 },
+		.size		= { .x = 290, .y = 200 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
@@ -74,18 +93,27 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 		.moving		= false,
 		.resizing	= false
 	};
+
+	*gui_world = (gui_world_t) {
+		.width_text		= width_text,
+		.height_text	= height_text,
+		.label_editing	= false,
+		.width_editing	= false,
+		.height_editing = false
+	};
 	
 	ecs_singleton_set(world, AppState, {
 	    .camera		= camera,
 		.screen		= EditingWorld,
 		.actions	= Nothing,
-		.position	= (Vector2) { .x = DISPLAY_CENTER_X, .y = DISPLAY_CENTER_Y },
-		.fullscren	= false
+		.fullscren	= false,
+		.map		= map
 	});
 
 	ecs_singleton_set(world, AppGui, {
 		.w_map		  = w_map,
 		.w_properties = w_properties,
-		.w_control	  = w_control
+		.w_control	  = w_control,
+		.gui_world	  = gui_world
 	});
 }

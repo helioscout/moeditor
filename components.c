@@ -30,12 +30,20 @@ typedef struct Sprite {
 	char* key;
 } Sprite;
 
+typedef struct world_t {
+	uint64_t id;
+	float width;
+	float height;
+	char* label;
+	Vector2 position;
+} world_t;
+
 typedef struct AppState {
 	Camera2D *camera;
 	AppScreen screen;
 	Action actions;
-	Vector2 position;
 	bool fullscren;
+	world_t* map;
 } AppState;
 
 typedef struct window_t {
@@ -47,10 +55,19 @@ typedef struct window_t {
 	bool resizing;
 } window_t;
 
+typedef struct gui_world_t {
+	char* width_text;
+	char* height_text;
+	bool label_editing;
+	bool width_editing;
+	bool height_editing;
+} gui_world_t;
+
 typedef struct AppGui {
 	window_t* w_map;
 	window_t* w_properties;
 	window_t* w_control;
+	gui_world_t* gui_world;
 } AppGui;
 
 ECS_COMPONENT_DECLARE(AppState);

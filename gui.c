@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdio.h>
+
 #include <raylib.h>
 
 #define RAYGUI_IMPLEMENTATION
@@ -16,16 +18,94 @@
 	#define RAYGUI_WINDOW_CLOSEBUTTON_SIZE 18
 #endif
 
-void gui_map(AppGui *gui, Vector2 position, Vector2 scroll) {
-    GuiButton((Rectangle) { position.x + 20 + scroll.x, position.y + 50  + scroll.y, 100, 25 }, "Button 1");
-    GuiButton((Rectangle) { position.x + 20 + scroll.x, position.y + 100 + scroll.y, 100, 25 }, "Button 2");
-    GuiButton((Rectangle) { position.x + 20 + scroll.x, position.y + 150 + scroll.y, 100, 25 }, "Button 3");
-    GuiLabel((Rectangle) { position.x + 20 + scroll.x, position.y + 200 + scroll.y, 250, 25 }, "A Label");
-    GuiLabel((Rectangle) { position.x + 20 + scroll.x, position.y + 250 + scroll.y, 250, 25 }, "Another Label");
-    GuiLabel((Rectangle) { position.x + 20 + scroll.x, position.y + 300 + scroll.y, 250, 25 }, "Yet Another Label");
+void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
+    GuiSlider((Rectangle) {
+        .x = pos.x + 20 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 200,
+        .height = 20 },
+        "X:", TextFormat("%.0f", state->map->position.x),
+        &state->map->position.x, 0.0f, state->map->width);
+
+    GuiSlider((Rectangle) {
+        .x = pos.x + 20 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 200,
+        .height = 20 },
+        "Y:", TextFormat("%.0f", state->map->position.y),
+        &state->map->position.y, 0.0f, state->map->height);
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 55,
+        .height = 20 }, "NAME:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 35 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 165,
+        .height = 20 },
+        state->map->label, 100, gui->gui_world->label_editing))
+        gui->gui_world->label_editing = !gui->gui_world->label_editing;
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y,
+        .width = 55,
+        .height = 20 }, "WIDTH:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 35 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y,
+        .width = 165,
+        .height = 20 },
+        gui->gui_world->width_text, 8, gui->gui_world->width_editing)) {
+        if (gui->gui_world->width_editing) {
+            int width;
+
+            sscanf(gui->gui_world->width_text, "%d", &width);
+            state->map->width = width < 100 ? 100 : width;
+            sprintf(gui->gui_world->width_text, "%.0f", state->map->width);
+        }
+        
+        gui->gui_world->width_editing = !gui->gui_world->width_editing;
+    }
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
+        .width = 55,
+        .height = 20 }, "HEIGHT:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 35 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
+        .width = 165,
+        .height = 20 },
+        gui->gui_world->height_text, 8, gui->gui_world->height_editing)) {
+        if (gui->gui_world->height_editing) {
+            int height;
+
+            sscanf(gui->gui_world->height_text, "%d", &height);
+            state->map->height = height < 100 ? 100 : height;
+            sprintf(gui->gui_world->height_text, "%.0f", state->map->height);
+        }
+        
+        gui->gui_world->height_editing = !gui->gui_world->height_editing;
+    }
 }
 
-void gui_window(AppGui *gui, window_t *win, void (*draw_content)(AppGui*, Vector2, Vector2),
+void gui_map(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
+    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 50  + scroll.y, 100, 25 }, "Button 1");
+    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 100 + scroll.y, 100, 25 }, "Button 2");
+    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 150 + scroll.y, 100, 25 }, "Button 3");
+    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 200 + scroll.y, 250, 25 }, "A Label");
+    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 250 + scroll.y, 250, 25 }, "Another Label");
+    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 300 + scroll.y, 250, 25 }, "Yet Another Label");
+}
+
+void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content)(AppState*, AppGui*, Vector2, Vector2),
     Vector2 content_size, const char* title) {
 
 	int close_title_size_delta_half = (RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT - RAYGUI_WINDOW_CLOSEBUTTON_SIZE) / 2;
@@ -129,11 +209,11 @@ void gui_window(AppGui *gui, window_t *win, void (*draw_content)(AppGui*, Vector
 
             bool require_scissor = size->x < content_size.x || size->y < content_size.y;
 
-            if(require_scissor) BeginScissorMode(scissor.x, scissor.y, scissor.width, scissor.height);
+            if (require_scissor) BeginScissorMode(scissor.x, scissor.y, scissor.width, scissor.height);
 
-            draw_content(gui, *position, *scroll);
+            draw_content(state, gui, *position, *scroll);
 
-            if(require_scissor) EndScissorMode();
+            if (require_scissor) EndScissorMode();
         }
 
         // Draw the resize button/icon.
@@ -143,6 +223,8 @@ void gui_window(AppGui *gui, window_t *win, void (*draw_content)(AppGui*, Vector
 
 void gui_draw(AppState *state, AppGui *gui) {
 	if (state->screen == EditingWorld) {
-		gui_window(gui, gui->w_map, gui_map, (Vector2) { .x = 140, .y = 320 }, "map");
+		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 170 }, "WORLD");
+		gui_window(state, gui, gui->w_control, gui_map, (Vector2) { .x = 140, .y = 320 }, "CONTROL");
+		gui_window(state, gui, gui->w_properties, gui_map, (Vector2) { .x = 140, .y = 320 }, "PROPERTIES");
 	}
 }
