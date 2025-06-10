@@ -10,9 +10,11 @@
 #include "loader.c"
 #include "helpers.c"
 #include "gui.c"
+#include "settings.c"
 
 int main() {
 	ecs_world_t* world = ecs_init();
+	AppSettings settings = load_settings();
 	
 	Camera2D camera = (Camera2D) {
 		.zoom = 1.0f,
@@ -25,7 +27,7 @@ int main() {
 	GuiLoadStyleCyber();
 
 	register_components(world);
-	register_resources(world, &camera);
+	register_resources(world, &settings, &camera);
 	systems_t sys = register_systems(world);
 	
 	while (!WindowShouldClose()) {

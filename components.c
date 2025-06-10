@@ -91,8 +91,14 @@ typedef struct AppGui {
 	gui_entity_t* gui_entity;
 } AppGui;
 
+typedef struct AppSettings {
+	char* db_path;
+	char* assets_path;
+} AppSettings;
+
 ECS_COMPONENT_DECLARE(AppState);
 ECS_COMPONENT_DECLARE(AppGui);
+ECS_COMPONENT_DECLARE(AppSettings);
 ECS_COMPONENT_DECLARE(Sprite);
 ECS_COMPONENT_DECLARE(Position);
 ECS_COMPONENT_DECLARE(Rotation);
@@ -104,6 +110,7 @@ ECS_TAG_DECLARE(Enemy);
 void register_components(ecs_world_t *world) {
 	ECS_COMPONENT_DEFINE(world, AppState);
 	ECS_COMPONENT_DEFINE(world, AppGui);
+	ECS_COMPONENT_DEFINE(world, AppSettings);
 	ECS_COMPONENT_DEFINE(world, Sprite);
 	ECS_COMPONENT_DEFINE(world, Position);
 	ECS_COMPONENT_DEFINE(world, Rotation);

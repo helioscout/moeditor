@@ -1,1 +1,1 @@
-gcc editor.c -o moeditor -lraylib -lflecs -lsqlite3
+gcc editor.c -o moeditor -lraylib -lflecs -lsqlite3 -ljson-c

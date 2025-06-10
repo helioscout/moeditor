@@ -8,6 +8,7 @@
 
 #include "hashmap.h"
 #include "hashmap.c"
+#include "components.c"
 #include "helpers.c"
 
 typedef struct sprite_t {
@@ -38,17 +39,23 @@ size_t sprites_count() {
 	return hashmap_count(map_sprites);
 }
 
-void sprite_new(char *key, char *label, char *file_name) {
-	char path[200] = "../mospace/assets/";
+void sprite_new(char *key, char *label, char *file_name, AppSettings *settings) {
+	char *_path = malloc(500);
 	char *_key = malloc(strlen(key) + 1);
 	char *_label = malloc(strlen(label) + 1);
 	char *_file_name = malloc(strlen(file_name) + 1);
 
-	strcpy(_key, key);
-	strcpy(_label, label);
+	_path[0]	  = '\0';
+	_key[0]		  = '\0';
+	_label[0]	  = '\0';
+	_file_name[0] = '\0';
+
+	strcpy(_path,	   settings->assets_path);
+	strcpy(_key,	   key);
+	strcpy(_label,	   label);
 	strcpy(_file_name, file_name);
 	
-	Texture texture = LoadTexture(strcat(path, file_name));
+	Texture texture = LoadTexture(strcat(_path, file_name));
 
 	sprite_keys[sprites_count()] = _key;
 

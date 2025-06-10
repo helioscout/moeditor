@@ -12,7 +12,7 @@
 #include "sprites.c"
 #include "helpers.c"
 
-static int sql_sprites([[maybe_unused]] void *data, int count, char **fields, char **cols){
+static int sql_sprites(void *data, int count, char **fields, char **cols){
 	char *key;
 	char *label;
 	char *file_name;
@@ -23,23 +23,23 @@ static int sql_sprites([[maybe_unused]] void *data, int count, char **fields, ch
 		else if (strcmp(cols[i], "file_name") == 0) file_name = fields[i];
 	}
 
-	sprite_new(key, label, file_name);
+	sprite_new(key, label, file_name, (AppSettings*)data);
 
 	return 0;
 }
 
-void register_resources(ecs_world_t *world, Camera2D *camera) {
+void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *camera) {
 	sqlite3 *db;
 	char* err;
 
 	sprites_init();
 
-	if (sqlite3_open("..\\mospace\\db\\space.db", &db) != SQLITE_OK) {
+	if (sqlite3_open(settings->db_path, &db) != SQLITE_OK) {
 		printf("Couldn't open database: %s.\n", sqlite3_errmsg(db));
 		exit(EXIT_FAILURE);
 	}
 
-	if (sqlite3_exec(db, "select key, label, file_name from sprite", sql_sprites, NULL, &err) != SQLITE_OK) {
+	if (sqlite3_exec(db, "select key, label, file_name from sprite", sql_sprites, settings, &err) != SQLITE_OK) {
 		printf("SQLite error: %s.\n", err);
 		sqlite3_free(err);
 		exit(EXIT_FAILURE);
@@ -124,6 +124,8 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 		.filtered_sprite_keys = {},
 		.filtered_count		  = 0
 	};
+	
+	ecs_set_id(world, ecs_id(AppSettings), ecs_id(AppSettings), sizeof(AppSettings), settings);
 	
 	ecs_singleton_set(world, AppState, {
 	    .camera		= camera,
