@@ -65,10 +65,15 @@ void destroy(ecs_iter_t *iter) {
 		free(gui->gui_world->width_text);
 		free(gui->gui_world->height_text);
 
+		free(gui->gui_entity->keyword);
+
 		free(gui->w_map);
+		free(gui->w_entity);
 		free(gui->w_properties);
 		free(gui->w_control);
+		
 		free(gui->gui_world);
+		free(gui->gui_entity);
 	}
 	
 	// printf("destroy");

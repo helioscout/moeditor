@@ -9,6 +9,7 @@
 #include "style_cyber.h"
 
 #include "components.c"
+#include "sprites.c"
 
 #if !defined(RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT)
 	#define RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT 24
@@ -93,6 +94,78 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         }
         
         gui->gui_world->height_editing = !gui->gui_world->height_editing;
+    }
+}
+
+void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
+    sprite_t *sprite = sprite_get(gui->gui_entity->filtered_count
+        ? (char*)gui->gui_entity->filtered_sprite_keys[gui->gui_entity->sprite_index]
+        : (char*)sprite_keys[gui->gui_entity->sprite_index]);
+
+    float x = pos.x + 5 + scroll.x;
+    float y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y;
+    float width = sprite->texture.width > 265.0f ? 265.0f : sprite->texture.width;
+    float height = sprite->texture.height > 265.0f ? 265.0f : sprite->texture.height;
+    
+    DrawTexturePro(sprite->texture,
+        (Rectangle) { .x = 0.0f, .y = 0.0f, .width = sprite->texture.width, .height = sprite->texture.height },
+        (Rectangle) { .x = x + width / 2.0f, .y = y + width / 2.0f, .width = width, .height = height },
+        (Vector2)   { .x = width / 2.0f - (265.0f - width) / 2.0f, .y = height / 2.0f - (265.0f - height) / 2.0f },
+        0.0f, WHITE);
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 375 + scroll.y,
+        .width = 130,
+        .height = 20 }, TextFormat("WIDTH: %d", sprite->texture.width));
+    
+    GuiLabel((Rectangle) {
+        .x = pos.x + 140 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 375 + scroll.y,
+        .width = 130,
+        .height = 20 }, TextFormat("HEIGHT: %d", sprite->texture.height));
+
+    if (GuiCheckBox((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 20,
+        .height = 20 },
+        "ADDING SPRITE:",
+        &gui->gui_entity->adding)) {
+        state->mode = gui->gui_entity->adding ? Adding : Silent;
+    }
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 70,
+        .height = 20 }, "KEYWORD:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 50 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 170,
+        .height = 20 },
+        gui->gui_entity->keyword, 10, gui->gui_entity->keyword_editing)) {
+        gui->gui_entity->keyword_editing = !gui->gui_entity->keyword_editing;
+    	gui->gui_entity->filtered_count = filter_str(
+    		(char**)sprite_keys,
+    		gui->gui_entity->filtered_sprite_keys,
+    		gui->gui_entity->keyword,
+    		sprites_count());
+        // After recreating drop down list we need to point to the first item.
+        gui->gui_entity->sprite_index = 0;
+    }
+
+    if (GuiDropdownBox((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 265,
+        .height = 20 },
+        TextJoin(gui->gui_entity->filtered_count ? (const char**)gui->gui_entity->filtered_sprite_keys : sprite_keys,
+                 gui->gui_entity->filtered_count ? gui->gui_entity->filtered_count : sprites_count(), ";"),
+        &gui->gui_entity->sprite_index, gui->gui_entity->sprite_editing)) {
+        gui->gui_entity->sprite_editing = !gui->gui_entity->sprite_editing;
     }
 }
 
@@ -224,6 +297,7 @@ void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content
 void gui_draw(AppState *state, AppGui *gui) {
 	if (state->screen == EditingWorld) {
 		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 170 }, "WORLD");
+		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
 		gui_window(state, gui, gui->w_control, gui_map, (Vector2) { .x = 140, .y = 320 }, "CONTROL");
 		gui_window(state, gui, gui->w_properties, gui_map, (Vector2) { .x = 140, .y = 320 }, "PROPERTIES");
 	}

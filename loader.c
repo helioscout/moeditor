@@ -10,6 +10,7 @@
 
 #include "components.c"
 #include "sprites.c"
+#include "helpers.c"
 
 static int sql_sprites([[maybe_unused]] void *data, int count, char **fields, char **cols){
 	char *key;
@@ -48,10 +49,12 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 
 	world_t *map = malloc(sizeof(world_t));
 	char *label = malloc(strlen("simple space") + 1);
+	char *keyword = malloc(11);
 	char *width_text = malloc(8);
 	char *height_text = malloc(8);
 
 	strcpy(label, "simple space");
+	strcpy(keyword, "player");
 	
 	*map = (world_t) {
 		.id		  = 0,
@@ -65,10 +68,12 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 	sprintf(height_text, "%.0f", map->height);
 
 	window_t *w_map = malloc(sizeof(window_t));
+	window_t *w_entity = malloc(sizeof(window_t));
 	window_t *w_properties = malloc(sizeof(window_t));
 	window_t *w_control = malloc(sizeof(window_t));
 
 	gui_world_t *gui_world = malloc(sizeof(gui_world_t));
+	gui_entity_t *gui_entity = malloc(sizeof(gui_entity_t));
 	
 	*w_map = (window_t) {
 		.position	= { .x = 10, .y = 10 },
@@ -78,8 +83,16 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 		.resizing	= false
 	};
 	
-	*w_properties = (window_t) {
+	*w_entity = (window_t) {
 		.position	= { .x = 10, .y = 220 },
+		.size		= { .x = 290, .y = 440 },
+		.minimized	= false,
+		.moving		= false,
+		.resizing	= false
+	};
+	
+	*w_properties = (window_t) {
+		.position	= { .x = 10, .y = 670 },
 		.size		= { .x = 200, .y = 200 },
 		.minimized	= false,
 		.moving		= false,
@@ -87,7 +100,7 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 	};
 	
 	*w_control = (window_t) {
-		.position	= { .x = 10, .y = 430 },
+		.position	= { .x = 10, .y = 880 },
 		.size		= { .x = 200, .y = 200 },
 		.minimized	= false,
 		.moving		= false,
@@ -101,10 +114,21 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 		.width_editing	= false,
 		.height_editing = false
 	};
+
+	*gui_entity = (gui_entity_t) {
+		.adding			 	 = false,
+		.sprite_editing  	 = false,
+		.sprite_index	 	 = 0,
+		.keyword		 	 = keyword,
+		.keyword_editing	 = false,
+		.filtered_sprite_keys = {},
+		.filtered_count		  = 0
+	};
 	
 	ecs_singleton_set(world, AppState, {
 	    .camera		= camera,
 		.screen		= EditingWorld,
+		.mode		= Silent,
 		.actions	= Nothing,
 		.fullscren	= false,
 		.map		= map
@@ -112,8 +136,16 @@ void register_resources(ecs_world_t *world, Camera2D *camera) {
 
 	ecs_singleton_set(world, AppGui, {
 		.w_map		  = w_map,
+		.w_entity	  = w_entity,
 		.w_properties = w_properties,
 		.w_control	  = w_control,
-		.gui_world	  = gui_world
+		.gui_world	  = gui_world,
+		.gui_entity	  = gui_entity
 	});
+
+	gui_entity->filtered_count = filter_str(
+		(char**)sprite_keys,
+		gui_entity->filtered_sprite_keys,
+		gui_entity->keyword,
+		sprites_count());
 }

@@ -5,6 +5,8 @@
 #include <raylib.h>
 #include <flecs.h>
 
+#include "helpers.c"
+
 typedef enum Action : uint_fast64_t {
 	Nothing =		0b0000000000000000000000000000000000000000000000000000000000000000,
 	FullscreenOn =	0b0000000000000000000000000000000000000000000000000000000000000001,
@@ -16,6 +18,12 @@ typedef enum AppScreen {
 	EditingWorld,
 	EditingCollisions
 } AppScreen;
+
+typedef enum EditorMode {
+	Silent,
+	Adding,
+	Editing
+} EditorMode;
 
 typedef struct Position {
 	int x;
@@ -41,6 +49,7 @@ typedef struct world_t {
 typedef struct AppState {
 	Camera2D *camera;
 	AppScreen screen;
+	EditorMode mode;
 	Action actions;
 	bool fullscren;
 	world_t* map;
@@ -63,11 +72,23 @@ typedef struct gui_world_t {
 	bool height_editing;
 } gui_world_t;
 
+typedef struct gui_entity_t {
+	bool adding;
+	bool sprite_editing;
+	int sprite_index;
+	char* keyword;
+	bool keyword_editing;
+	char* filtered_sprite_keys[SPRITES_MAX_COUNT];
+	size_t filtered_count;
+} gui_entity_t;
+
 typedef struct AppGui {
 	window_t* w_map;
+	window_t* w_entity;
 	window_t* w_properties;
 	window_t* w_control;
 	gui_world_t* gui_world;
+	gui_entity_t* gui_entity;
 } AppGui;
 
 ECS_COMPONENT_DECLARE(AppState);

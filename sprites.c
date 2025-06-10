@@ -8,6 +8,7 @@
 
 #include "hashmap.h"
 #include "hashmap.c"
+#include "helpers.c"
 
 typedef struct sprite_t {
 	char* key;
@@ -20,7 +21,9 @@ typedef struct sprite_t {
 
 struct hashmap *map_sprites;
 
-int sprite_compare(const void *a, const void *b, void *data) {
+const char* sprite_keys[SPRITES_MAX_COUNT] = {};
+
+int sprite_compare(const void *a, const void *b, [[maybe_unused]] void *data) {
 	const sprite_t *sa = a;
 	const sprite_t *sb = b;
 	return strcmp(sa->key, sb->key);
@@ -29,6 +32,10 @@ int sprite_compare(const void *a, const void *b, void *data) {
 uint64_t sprite_hash(const void *item, uint64_t seed0, uint64_t seed1) {
 	const sprite_t *sprite = item;
 	return hashmap_sip(sprite->key, strlen(sprite->key), seed0, seed1);
+}
+
+size_t sprites_count() {
+	return hashmap_count(map_sprites);
 }
 
 void sprite_new(char *key, char *label, char *file_name) {
@@ -42,6 +49,8 @@ void sprite_new(char *key, char *label, char *file_name) {
 	strcpy(_file_name, file_name);
 	
 	Texture texture = LoadTexture(strcat(path, file_name));
+
+	sprite_keys[sprites_count()] = _key;
 
 	hashmap_set(map_sprites, &(sprite_t) {
 		.key = _key,
