@@ -8,9 +8,10 @@
 #include "helpers.c"
 
 typedef enum Action : uint_fast64_t {
-	Nothing =		0b0000000000000000000000000000000000000000000000000000000000000000,
-	FullscreenOn =	0b0000000000000000000000000000000000000000000000000000000000000001,
-	FullscreenOff =	0b0000000000000000000000000000000000000000000000000000000000000010
+	Nothing       = 0b0000000000000000000000000000000000000000000000000000000000000000,
+	FullscreenOn  = 0b0000000000000000000000000000000000000000000000000000000000000001,
+	FullscreenOff =	0b0000000000000000000000000000000000000000000000000000000000000010,
+	Resize        = 0b0000000000000000000000000000000000000000000000000000000000000100
 } Action;
 
 typedef enum AppScreen {
@@ -53,7 +54,8 @@ typedef struct AppState {
 	Action actions;
 	bool fullscren;
 	world_t* map;
-	Vector2 mouse;
+	Vector2 mouse;				/*--< Current mouse position. */
+	Vector2 size;				/*--< Current window size.    */
 } AppState;
 
 typedef struct window_t {
@@ -95,7 +97,8 @@ typedef struct gui_components_t {
 	bool tag_values[TAGS_MAX_COUNT];
 } gui_components_t;
 
-typedef struct AppGui {
+typedef struct AppGui AppGui;
+struct AppGui {
 	window_t* w_map;
 	window_t* w_entity;
 	window_t* w_components;
@@ -103,7 +106,9 @@ typedef struct AppGui {
 	gui_world_t* gui_world;
 	gui_entity_t* gui_entity;
 	gui_components_t* gui_components;
-} AppGui;
+	bool auto_layout;
+	void (*layout)(AppState*, AppGui*);
+};
 
 typedef struct AppSettings {
 	char* db_path;

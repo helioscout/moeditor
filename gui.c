@@ -293,6 +293,16 @@ void gui_control(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
         .width = 250,
         .height = 20 }, TextFormat("MOUSE Y: %.0f", state->map->position.y + state->mouse.y));
+    
+    if (GuiCheckBox((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 20,
+        .height = 20 },
+        "AUTO LAYOUT",
+        &gui->auto_layout)) {
+        if (gui->auto_layout) gui->layout(state, gui);
+    }
 }
 
 void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content)(AppState*, AppGui*, Vector2, Vector2),
@@ -414,9 +424,11 @@ void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content
 void gui_draw(AppState *state, AppGui *gui) {
 	if (state->screen == EditingWorld) {
 		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 170 }, "WORLD");
-		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
 		gui_window(state, gui, gui->w_components, gui_components,
 		    (Vector2) { .x = 270, .y = 110 + gui->gui_components->tags_count * 30 }, "COMPONENTS");
-		gui_window(state, gui, gui->w_control, gui_control, (Vector2) { .x = 270, .y = 60 }, "CONTROL");
+		gui_window(state, gui, gui->w_control, gui_control, (Vector2) { .x = 270, .y = 110 }, "CONTROL");
+		/* We need to draw entity window last because sprite drop down should be visible. */
+		/* In the other case it is overlapped by nearby placed windows.                   */
+		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
 	}
 }

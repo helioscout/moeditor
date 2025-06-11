@@ -11,6 +11,7 @@
 #include "components.c"
 #include "sprites.c"
 #include "helpers.c"
+#include "layout.c"
 
 static int sql_sprites(void *data, int count, char **fields, char **cols){
 	char *key;
@@ -148,7 +149,7 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	
 	*w_control = (window_t) {
 		.position	= { .x = 310, .y = 160 + gui_components->tags_count * 30 },
-		.size		= { .x = 290, .y = 90 },
+		.size		= { .x = 290, .y = 140 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
@@ -181,7 +182,8 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.actions	= Nothing,
 		.fullscren	= false,
 		.map		= map,
-		.mouse		= (Vector2) { .x = 0, .y = 0 }
+		.mouse		= (Vector2) { .x = 0, .y = 0 },
+		.size		= (Vector2) { .x = DISPLAY_WIDTH, .y = DISPLAY_HEIGHT }
 	});
 
 	ecs_singleton_set(world, AppGui, {
@@ -191,7 +193,9 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.w_control	    = w_control,
 		.gui_world	    = gui_world,
 		.gui_entity	    = gui_entity,
-		.gui_components = gui_components
+		.gui_components = gui_components,
+		.auto_layout	= true,
+		.layout			= gui_layout
 	});
 
 	gui_entity->filtered_count = filter_str(

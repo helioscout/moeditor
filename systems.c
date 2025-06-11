@@ -30,6 +30,11 @@ void control(ecs_iter_t *iter) {
 		}
 	}
 
+	if (IsWindowResized()) {
+		state->size = (Vector2) { .x = GetScreenWidth(), .y = GetScreenHeight() };
+		state->actions |= Resize;
+	}
+
 	state->mouse = GetMousePosition();
 	
 	// printf("control\n");
@@ -37,10 +42,15 @@ void control(ecs_iter_t *iter) {
 
 void actions(ecs_iter_t *iter) {
 	AppState *state = ecs_field(iter, AppState, 0);
+	AppGui *gui = ecs_field(iter, AppGui, 1);
 	Action action = state->actions;
 
 	if (action & FullscreenOn)  { ToggleBorderlessWindowed(); state->fullscren = true; }
 	if (action & FullscreenOff) { ToggleBorderlessWindowed(); state->fullscren = false; }
+
+	if (action & Resize && gui->auto_layout) {
+		gui->layout(state, gui);
+	}
 	
 	// printf("actions\n");
 }
@@ -112,7 +122,8 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
 		},
 		.callback = actions
 	});
