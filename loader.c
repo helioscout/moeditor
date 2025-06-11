@@ -28,10 +28,51 @@ static int sql_sprites(void *data, int count, char **fields, char **cols){
 	return 0;
 }
 
+static int sql_tags(void *data, int count, char **fields, char **cols) {
+	gui_components_t *gui_components = (gui_components_t*)data;
+	
+	for (size_t i = 0; i < (size_t)count; i++) {
+		if (strcmp(cols[i], "name") == 0) {
+			char *name = malloc(strlen(fields[i]) + 1);
+
+			name[0] = '\0';
+			strcpy(name, fields[i]);
+			
+			gui_components->tag_names[gui_components->tags_count] = name;
+			gui_components->tag_values[gui_components->tags_count] = false;
+			gui_components->tags_count++;
+		}
+	}
+
+	return 0;
+}
+
 void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *camera) {
 	sqlite3 *db;
 	char* err;
 
+	char *x_text = malloc(8);
+	char *y_text = malloc(8);
+	char *angle_text = malloc(4);
+
+	strcpy(x_text, "0");
+	strcpy(y_text, "0");
+	strcpy(angle_text, "0");
+
+	gui_components_t *gui_components = malloc(sizeof(gui_components_t));
+
+	*gui_components = (gui_components_t) {
+		.x_text 	   = x_text,
+		.y_text		   = y_text,
+		.angle_text    = angle_text,
+		.x_editing	   = false,
+		.y_editing	   = false,
+		.angle_editing = false,
+		.tags_count    = 0,
+		.tag_names     = {},
+		.tag_values    = {}
+	};
+	
 	sprites_init();
 
 	if (sqlite3_open(settings->db_path, &db) != SQLITE_OK) {
@@ -40,6 +81,12 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	}
 
 	if (sqlite3_exec(db, "select key, label, file_name from sprite", sql_sprites, settings, &err) != SQLITE_OK) {
+		printf("SQLite error: %s.\n", err);
+		sqlite3_free(err);
+		exit(EXIT_FAILURE);
+	}
+
+	if (sqlite3_exec(db, "select name from tags", sql_tags, gui_components, &err) != SQLITE_OK) {
 		printf("SQLite error: %s.\n", err);
 		sqlite3_free(err);
 		exit(EXIT_FAILURE);
@@ -69,7 +116,7 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 
 	window_t *w_map = malloc(sizeof(window_t));
 	window_t *w_entity = malloc(sizeof(window_t));
-	window_t *w_properties = malloc(sizeof(window_t));
+	window_t *w_components = malloc(sizeof(window_t));
 	window_t *w_control = malloc(sizeof(window_t));
 
 	gui_world_t *gui_world = malloc(sizeof(gui_world_t));
@@ -91,9 +138,9 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.resizing	= false
 	};
 	
-	*w_properties = (window_t) {
-		.position	= { .x = 10, .y = 670 },
-		.size		= { .x = 200, .y = 200 },
+	*w_components = (window_t) {
+		.position	= { .x = 310, .y = 10 },
+		.size		= { .x = 290, .y = 140 + gui_components->tags_count * 30 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
@@ -137,12 +184,13 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	});
 
 	ecs_singleton_set(world, AppGui, {
-		.w_map		  = w_map,
-		.w_entity	  = w_entity,
-		.w_properties = w_properties,
-		.w_control	  = w_control,
-		.gui_world	  = gui_world,
-		.gui_entity	  = gui_entity
+		.w_map		    = w_map,
+		.w_entity	    = w_entity,
+		.w_components   = w_components,
+		.w_control	    = w_control,
+		.gui_world	    = gui_world,
+		.gui_entity	    = gui_entity,
+		.gui_components = gui_components
 	});
 
 	gui_entity->filtered_count = filter_str(

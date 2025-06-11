@@ -67,6 +67,8 @@ void sprite_new(char *key, char *label, char *file_name, AppSettings *settings) 
 		.width = texture.width,
 		.height = texture.height
 	});
+
+	free(_path);
 }
 
 void sprites_init() {

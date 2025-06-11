@@ -82,13 +82,26 @@ typedef struct gui_entity_t {
 	size_t filtered_count;
 } gui_entity_t;
 
+typedef struct gui_components_t {
+	char* x_text;
+	char* y_text;
+	char* angle_text;
+	bool x_editing;
+	bool y_editing;
+	bool angle_editing;
+	size_t tags_count;
+	char* tag_names[TAGS_MAX_COUNT];
+	bool tag_values[TAGS_MAX_COUNT];
+} gui_components_t;
+
 typedef struct AppGui {
 	window_t* w_map;
 	window_t* w_entity;
-	window_t* w_properties;
+	window_t* w_components;
 	window_t* w_control;
 	gui_world_t* gui_world;
 	gui_entity_t* gui_entity;
+	gui_components_t* gui_components;
 } AppGui;
 
 typedef struct AppSettings {

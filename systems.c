@@ -60,6 +60,10 @@ void destroy(ecs_iter_t *iter) {
 		AppGui *gui = ecs_field(iter, AppGui, 1);
 		AppSettings *settings = ecs_field(iter, AppSettings, 2);
 
+		for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
+			free(gui->gui_components->tag_names[i]);
+		}
+
 		free(state->map->label);
 		free(state->map);
 
@@ -68,13 +72,18 @@ void destroy(ecs_iter_t *iter) {
 
 		free(gui->gui_entity->keyword);
 
+		free(gui->gui_components->x_text);
+		free(gui->gui_components->y_text);
+		free(gui->gui_components->angle_text);
+
 		free(gui->w_map);
 		free(gui->w_entity);
-		free(gui->w_properties);
+		free(gui->w_components);
 		free(gui->w_control);
 		
 		free(gui->gui_world);
 		free(gui->gui_entity);
+		free(gui->gui_components);
 
 		free(settings->db_path);
 		free(settings->assets_path);

@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #define SPRITES_MAX_COUNT 1000
+#define TAGS_MAX_COUNT 100
 
 const int DISPLAY_WIDTH = 800;
 const int DISPLAY_HEIGHT = 800;

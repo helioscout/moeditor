@@ -74,6 +74,12 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
     }
 
     GuiLabel((Rectangle) {
+        .x = pos.x + 225 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y,
+        .width = 20,
+        .height = 20 }, "PX");
+
+    GuiLabel((Rectangle) {
         .x = pos.x + 5 + scroll.x,
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
         .width = 55,
@@ -95,6 +101,12 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         
         gui->gui_world->height_editing = !gui->gui_world->height_editing;
     }
+    
+    GuiLabel((Rectangle) {
+        .x = pos.x + 225 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
+        .width = 20,
+        .height = 20 }, "PX");
 }
 
 void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
@@ -114,15 +126,15 @@ void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         0.0f, WHITE);
 
     GuiLabel((Rectangle) {
-        .x = pos.x + 5 + scroll.x,
+        .x = pos.x + 55 + scroll.x,
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 375 + scroll.y,
-        .width = 130,
+        .width = 100,
         .height = 20 }, TextFormat("WIDTH: %d", sprite->texture.width));
     
     GuiLabel((Rectangle) {
-        .x = pos.x + 140 + scroll.x,
+        .x = pos.x + 150 + scroll.x,
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 375 + scroll.y,
-        .width = 130,
+        .width = 100,
         .height = 20 }, TextFormat("HEIGHT: %d", sprite->texture.height));
 
     if (GuiCheckBox((Rectangle) {
@@ -166,6 +178,106 @@ void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
                  gui->gui_entity->filtered_count ? gui->gui_entity->filtered_count : sprites_count(), ";"),
         &gui->gui_entity->sprite_index, gui->gui_entity->sprite_editing)) {
         gui->gui_entity->sprite_editing = !gui->gui_entity->sprite_editing;
+    }
+}
+
+void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 55,
+        .height = 20 }, "POS. X:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 55 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 145,
+        .height = 20 },
+        gui->gui_components->x_text, 8, gui->gui_components->x_editing)) {
+        if (gui->gui_components->x_editing) {
+            int x;
+
+            sscanf(gui->gui_components->x_text, "%d", &x);
+            x = x > state->map->width ? (int)state->map->width : (x < 0 ? 0 : x);
+            sprintf(gui->gui_components->x_text, "%d", x);
+        }
+        
+        gui->gui_components->x_editing = !gui->gui_components->x_editing;
+    }
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 225 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 20,
+        .height = 20 }, "PX");
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 55,
+        .height = 20 }, "POS. Y:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 55 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 145,
+        .height = 20 },
+        gui->gui_components->y_text, 8, gui->gui_components->y_editing)) {
+        if (gui->gui_components->y_editing) {
+            int y;
+
+            sscanf(gui->gui_components->y_text, "%d", &y);
+            y = y > state->map->height ? (int)state->map->height : (y < 0 ? 0 : y);
+            sprintf(gui->gui_components->y_text, "%d", y);
+        }
+        
+        gui->gui_components->y_editing = !gui->gui_components->y_editing;
+    }
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 225 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 20,
+        .height = 20 }, "PX");
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 75,
+        .height = 20 }, "ROTATION:");
+
+    if (GuiTextBox((Rectangle) {
+        .x = pos.x + 20 + 55 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 145,
+        .height = 20 },
+        gui->gui_components->angle_text, 4, gui->gui_components->angle_editing)) {
+        if (gui->gui_components->angle_editing) {
+            int angle;
+
+            sscanf(gui->gui_components->angle_text, "%d", &angle);
+            angle = angle > 360 ? 360 : (angle < 0 ? 0 : angle);
+            sprintf(gui->gui_components->angle_text, "%d", angle);
+        }
+        
+        gui->gui_components->angle_editing = !gui->gui_components->angle_editing;
+    }
+
+    GuiLabel((Rectangle) {
+        .x = pos.x + 225 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
+        .width = 25,
+        .height = 20 }, "DEG");
+
+    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
+        if (GuiCheckBox((Rectangle) {
+            .x = pos.x + 5 + scroll.x,
+            .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + (30 * i) + scroll.y,
+            .width = 20,
+            .height = 20 },
+            TextToUpper(gui->gui_components->tag_names[i]),
+            &gui->gui_components->tag_values[i])) {
+        }
     }
 }
 
@@ -298,7 +410,8 @@ void gui_draw(AppState *state, AppGui *gui) {
 	if (state->screen == EditingWorld) {
 		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 170 }, "WORLD");
 		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
+		gui_window(state, gui, gui->w_components, gui_components,
+		    (Vector2) { .x = 270, .y = 110 + gui->gui_components->tags_count * 30 }, "COMPONENTS");
 		gui_window(state, gui, gui->w_control, gui_map, (Vector2) { .x = 140, .y = 320 }, "CONTROL");
-		gui_window(state, gui, gui->w_properties, gui_map, (Vector2) { .x = 140, .y = 320 }, "PROPERTIES");
 	}
 }
