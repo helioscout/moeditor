@@ -147,8 +147,8 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	};
 	
 	*w_control = (window_t) {
-		.position	= { .x = 10, .y = 880 },
-		.size		= { .x = 200, .y = 200 },
+		.position	= { .x = 310, .y = 160 + gui_components->tags_count * 30 },
+		.size		= { .x = 290, .y = 90 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
@@ -180,7 +180,8 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.mode		= Silent,
 		.actions	= Nothing,
 		.fullscren	= false,
-		.map		= map
+		.map		= map,
+		.mouse		= (Vector2) { .x = 0, .y = 0 }
 	});
 
 	ecs_singleton_set(world, AppGui, {

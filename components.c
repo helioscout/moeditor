@@ -53,6 +53,7 @@ typedef struct AppState {
 	Action actions;
 	bool fullscren;
 	world_t* map;
+	Vector2 mouse;
 } AppState;
 
 typedef struct window_t {

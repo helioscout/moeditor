@@ -29,6 +29,8 @@ void control(ecs_iter_t *iter) {
 			else state->actions |= FullscreenOn;
 		}
 	}
+
+	state->mouse = GetMousePosition();
 	
 	// printf("control\n");
 }

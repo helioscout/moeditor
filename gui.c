@@ -281,13 +281,18 @@ void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
     }
 }
 
-void gui_map(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
-    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 50  + scroll.y, 100, 25 }, "Button 1");
-    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 100 + scroll.y, 100, 25 }, "Button 2");
-    GuiButton((Rectangle) { pos.x + 20 + scroll.x, pos.y + 150 + scroll.y, 100, 25 }, "Button 3");
-    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 200 + scroll.y, 250, 25 }, "A Label");
-    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 250 + scroll.y, 250, 25 }, "Another Label");
-    GuiLabel((Rectangle) { pos.x + 20 + scroll.x, pos.y + 300 + scroll.y, 250, 25 }, "Yet Another Label");
+void gui_control(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
+        .width = 250,
+        .height = 20 }, TextFormat("MOUSE X: %.0f", state->map->position.x + state->mouse.x));
+    
+    GuiLabel((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
+        .width = 250,
+        .height = 20 }, TextFormat("MOUSE Y: %.0f", state->map->position.y + state->mouse.y));
 }
 
 void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content)(AppState*, AppGui*, Vector2, Vector2),
@@ -412,6 +417,6 @@ void gui_draw(AppState *state, AppGui *gui) {
 		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
 		gui_window(state, gui, gui->w_components, gui_components,
 		    (Vector2) { .x = 270, .y = 110 + gui->gui_components->tags_count * 30 }, "COMPONENTS");
-		gui_window(state, gui, gui->w_control, gui_map, (Vector2) { .x = 140, .y = 320 }, "CONTROL");
+		gui_window(state, gui, gui->w_control, gui_control, (Vector2) { .x = 270, .y = 60 }, "CONTROL");
 	}
 }
