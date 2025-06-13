@@ -10,6 +10,7 @@
 
 #include "components.c"
 #include "sprites.c"
+#include "layout.c"
 
 #if !defined(RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT)
 	#define RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT 24
@@ -110,9 +111,7 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
 }
 
 void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
-    sprite_t *sprite = sprite_get(gui->gui_entity->filtered_count
-        ? (char*)gui->gui_entity->filtered_sprite_keys[gui->gui_entity->sprite_index]
-        : (char*)sprite_keys[gui->gui_entity->sprite_index]);
+    sprite_t *sprite = get_adding_sprite(gui);
 
     float x = pos.x + 5 + scroll.x;
     float y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y;

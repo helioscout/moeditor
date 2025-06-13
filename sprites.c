@@ -11,15 +11,6 @@
 #include "components.c"
 #include "helpers.c"
 
-typedef struct sprite_t {
-	char* key;
-	char* label;
-	char* file_name;
-	Texture2D texture;
-	int width;
-	int height;
-} sprite_t;
-
 struct hashmap *map_sprites;
 
 const char* sprite_keys[SPRITES_MAX_COUNT] = {};

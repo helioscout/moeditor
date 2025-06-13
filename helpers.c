@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math.h>
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
@@ -20,4 +21,12 @@ size_t filter_str(char** source, char** dest, char const* keyword, size_t count)
 	}
 
 	return found;
+}
+
+float degrees_to_radians(int degrees) {
+	return (float)(degrees * M_PI / 180.0f);
+}
+
+int radians_to_degrees(float radians) {
+	return lroundf((float)(radians * 180.0f / M_PI));
 }

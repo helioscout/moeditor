@@ -183,7 +183,8 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.fullscren	= false,
 		.map		= map,
 		.mouse		= (Vector2) { .x = 0, .y = 0 },
-		.size		= (Vector2) { .x = DISPLAY_WIDTH, .y = DISPLAY_HEIGHT }
+		.size		= (Vector2) { .x = DISPLAY_WIDTH, .y = DISPLAY_HEIGHT },
+		.activity	= {}
 	});
 
 	ecs_singleton_set(world, AppGui, {

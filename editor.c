@@ -23,6 +23,7 @@ int main() {
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 	SetTraceLogLevel(LOG_WARNING | LOG_ERROR | LOG_FATAL);
 	InitWindow(DISPLAY_WIDTH, DISPLAY_HEIGHT, "moeditor");
+	SetExitKey(KEY_NULL);
 	SetTargetFPS(60);
 	GuiLoadStyleCyber();
 

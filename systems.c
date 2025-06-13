@@ -6,14 +6,17 @@
 #include <flecs.h>
 
 #include "components.c"
+#include "helpers.c"
 #include "sprites.c"
 #include "gui.c"
+#include "layout.c"
 
 typedef struct systems_t {
 	ecs_entity_t control;
 	ecs_entity_t actions;
 	ecs_entity_t camera;
 	ecs_entity_t draw;
+	ecs_entity_t activity;
 	ecs_entity_t gui;
 	ecs_entity_t destroy;
 } systems_t;
@@ -30,6 +33,14 @@ void control(ecs_iter_t *iter) {
 		}
 	}
 
+	if (IsKeyPressed(KEY_ESCAPE) || IsMouseButtonReleased(MOUSE_RIGHT_BUTTON)) state->actions |= Escape;
+
+	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+		if (state->screen == EditingWorld) {
+			if (state->mode == Adding) state->actions |= AddEntity;
+		}
+	}
+	
 	if (IsWindowResized()) {
 		state->size = (Vector2) { .x = GetScreenWidth(), .y = GetScreenHeight() };
 		state->actions |= Resize;
@@ -41,6 +52,8 @@ void control(ecs_iter_t *iter) {
 }
 
 void actions(ecs_iter_t *iter) {
+	ecs_world_t *world = iter->world;
+
 	AppState *state = ecs_field(iter, AppState, 0);
 	AppGui *gui = ecs_field(iter, AppGui, 1);
 	Action action = state->actions;
@@ -51,8 +64,115 @@ void actions(ecs_iter_t *iter) {
 	if (action & Resize && gui->auto_layout) {
 		gui->layout(state, gui);
 	}
+
+	if (action & Escape) {
+		if (state->mode == Adding) {
+			state->mode = Silent;
+			gui->gui_entity->adding = false;
+		}
+	}
+
+	if (action & AddEntity) {
+		activity_t* activity = &state->activity;
+
+		if (state->activity.allowed) {
+			bool tag_values[TAGS_MAX_COUNT] = {};
+
+		    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
+		    	tag_values[i] = gui->gui_components->tag_values[i];
+		    }
+			
+			ecs_entity_t entity = ecs_new(world);
+
+			ecs_set(world, entity, Position, { .x = activity->position.x, .y = activity->position.y });
+			ecs_set(world, entity, Rotation, { .angle = activity->angle });
+			ecs_set(world, entity, Sprite,   { .key = activity->sprite->key, .texture = activity->sprite->texture });
+			ecs_set(world, entity, Tags,     { .values = tag_values });
+		}
+	}
 	
 	// printf("actions\n");
+}
+
+void draw(ecs_iter_t *iter) {
+	const Position *pos = ecs_field(iter, Position, 0);
+	const Rotation *rot = ecs_field(iter, Rotation, 1);
+	const Sprite *sprite = ecs_field(iter, Sprite, 2);
+	AppState *state = ecs_field(iter, AppState, 3);
+	AppGui *gui = ecs_field(iter, AppGui, 4);
+
+	state->activity.overlapped = false;
+
+	for (size_t i = 0; i < (size_t)iter->count; i++) {
+		int width = sprite[i].texture.width;
+		int height = sprite[i].texture.height;
+
+		if (rot[i].angle == 0) {
+			DrawTexture(sprite[i].texture, pos[i].x, pos[i].y, WHITE);
+		} else {
+			DrawTexturePro(
+				sprite[i].texture,
+				(Rectangle) { .x = 0.0f, .y = 0.0f, .width = width, .height = height },
+				(Rectangle) {
+					.x = pos[i].x + width / 2.0f, .y = pos[i].y + height / 2.0f,
+					.width = width, .height = height },
+				(Vector2) { .x = width / 2.0f, .y = height / 2.0f },
+				rot[i].angle,
+				WHITE);
+		}
+
+		if (state->mode == Adding) {
+			state->activity.overlapped = state->activity.overlapped || CheckCollisionRecs(
+				(Rectangle) { .x = pos[i].x, .y = pos[i].y, .width = width, .height = height },
+				(Rectangle) {
+					.x = state->activity.position.x, .y = state->activity.position.y,
+					.width = state->activity.sprite->width, .height = state->activity.sprite->height
+				});
+		}
+	}
+}
+
+void activity(ecs_iter_t *iter) {
+	AppState *state = ecs_field(iter, AppState, 0);
+	AppGui *gui = ecs_field(iter, AppGui, 1);
+
+	if (state->screen == EditingWorld) {
+		if (state->mode == Adding) {
+			Vector2 *pos = &state->mouse;
+			sprite_t *sprite = get_adding_sprite(gui);
+			int width = sprite->width;
+			int height = sprite->height;
+			Rectangle rect = (Rectangle) { .x = pos->x, .y = pos->y, .width = width, .height = height };
+			int angle = atoi(gui->gui_components->angle_text);
+			bool overlapped = state->activity.overlapped;
+			bool allowed = !is_point_inside_windows(gui, pos) && !is_rect_intersect_windows(gui, &rect) &&
+			               /* We need to prevent entity adding on drop down selection click. */
+						   !gui->gui_entity->sprite_editing &&
+						   !overlapped;
+			
+			if (angle == 0) {
+				DrawTexture(sprite->texture, pos->x, pos->y, allowed ? WHITE : RED);
+			} else {
+				DrawTexturePro(
+					sprite->texture,
+					(Rectangle) { .x = 0.0f, .y = 0.0f, .width = width, .height = height },
+					(Rectangle) {
+						.x = pos->x + width / 2.0f, .y = pos->y + height / 2.0f,
+						.width = width, .height = height },
+					(Vector2) { .x = width / 2.0f, .y = height / 2.0f },
+					angle,
+					allowed ? WHITE : RED);
+			}
+
+			state->activity = (activity_t) {
+				.position   = *pos,
+				.angle      = angle,
+				.sprite     = sprite,
+				.allowed    = allowed,
+				.overlapped = overlapped
+			};
+		}
+	}
 }
 
 void gui(ecs_iter_t *iter) {
@@ -128,6 +248,33 @@ systems_t register_systems(ecs_world_t *world) {
 		.callback = actions
 	});
 
+	ecs_entity_t _draw = ecs_system(world, {
+		.entity = ecs_entity(world, {
+			.name = "draw",
+			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
+		}),
+		.query.terms = {
+			{ .id = ecs_id(Position), .inout = EcsIn },
+			{ .id = ecs_id(Rotation), .inout = EcsIn },
+			{ .id = ecs_id(Sprite),	  .inout = EcsIn },
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
+		},
+		.callback = draw
+	});
+	
+	ecs_entity_t _activity = ecs_system(world, {
+		.entity = ecs_entity(world, {
+			.name = "activity",
+			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
+		}),
+		.query.terms = {
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
+		},
+		.callback = activity
+	});
+
 	ecs_entity_t _gui = ecs_system(world, {
 		.entity = ecs_entity(world, {
 			.name = "gui",
@@ -156,6 +303,8 @@ systems_t register_systems(ecs_world_t *world) {
 	return (systems_t) {
 		.control	= _control,
 		.actions	= _actions,
+		.draw		= _draw,
+		.activity	= _activity,
 		.gui		= _gui,
 		.destroy	= _destroy
 	};

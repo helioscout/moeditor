@@ -11,7 +11,9 @@ typedef enum Action : uint_fast64_t {
 	Nothing       = 0b0000000000000000000000000000000000000000000000000000000000000000,
 	FullscreenOn  = 0b0000000000000000000000000000000000000000000000000000000000000001,
 	FullscreenOff =	0b0000000000000000000000000000000000000000000000000000000000000010,
-	Resize        = 0b0000000000000000000000000000000000000000000000000000000000000100
+	Resize        = 0b0000000000000000000000000000000000000000000000000000000000000100,
+	Escape        = 0b0000000000000000000000000000000000000000000000000000000000001000,
+	AddEntity     = 0b0000000000000000000000000000000000000000000000000000000000010000
 } Action;
 
 typedef enum AppScreen {
@@ -32,12 +34,26 @@ typedef struct Position {
 } Position;
 
 typedef struct Rotation {
-	float angle;
+	int angle;
 } Rotation;
 
 typedef struct Sprite {
 	char* key;
+	Texture2D texture;
 } Sprite;
+
+typedef struct Tags {
+	bool values[TAGS_MAX_COUNT];
+} Tags;
+
+typedef struct sprite_t {
+	char* key;
+	char* label;
+	char* file_name;
+	Texture2D texture;
+	int width;
+	int height;
+} sprite_t;
 
 typedef struct world_t {
 	uint64_t id;
@@ -46,6 +62,14 @@ typedef struct world_t {
 	char* label;
 	Vector2 position;
 } world_t;
+
+typedef struct activity_t {
+	Vector2 position;
+	int angle;
+	sprite_t* sprite;
+	bool allowed;
+	bool overlapped;			/*--< Sign of intersection with existing entities on the map. */
+} activity_t;
 
 typedef struct AppState {
 	Camera2D *camera;
@@ -56,6 +80,7 @@ typedef struct AppState {
 	world_t* map;
 	Vector2 mouse;				/*--< Current mouse position. */
 	Vector2 size;				/*--< Current window size.    */
+	activity_t activity;
 } AppState;
 
 typedef struct window_t {
@@ -121,10 +146,7 @@ ECS_COMPONENT_DECLARE(AppSettings);
 ECS_COMPONENT_DECLARE(Sprite);
 ECS_COMPONENT_DECLARE(Position);
 ECS_COMPONENT_DECLARE(Rotation);
-
-ECS_TAG_DECLARE(Player);
-ECS_TAG_DECLARE(Asteroid);
-ECS_TAG_DECLARE(Enemy);
+ECS_COMPONENT_DECLARE(Tags);
 
 void register_components(ecs_world_t *world) {
 	ECS_COMPONENT_DEFINE(world, AppState);
@@ -133,8 +155,5 @@ void register_components(ecs_world_t *world) {
 	ECS_COMPONENT_DEFINE(world, Sprite);
 	ECS_COMPONENT_DEFINE(world, Position);
 	ECS_COMPONENT_DEFINE(world, Rotation);
-
-	ECS_TAG_DEFINE(world, Player);
-	ECS_TAG_DEFINE(world, Asteroid);
-	ECS_TAG_DEFINE(world, Enemy);
+	ECS_COMPONENT_DEFINE(world, Tags);
 }
