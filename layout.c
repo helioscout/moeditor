@@ -60,3 +60,11 @@ sprite_t* get_adding_sprite(AppGui *gui) {
         ? (char*)gui->gui_entity->filtered_sprite_keys[gui->gui_entity->sprite_index]
         : (char*)sprite_keys[gui->gui_entity->sprite_index]);
 }
+
+void set_map_position(AppState *state, float x, float y) {
+	if (x + state->size.x > state->map->width) x = state->map->width - state->size.x;
+	if (y + state->size.y > state->map->height) y = state->map->height - state->size.y;
+
+	state->map->position.x = x < 0 ? 0 : x;
+	state->map->position.y = y < 0 ? 0 : y;
+}

@@ -69,6 +69,8 @@ typedef struct activity_t {
 	sprite_t* sprite;
 	bool allowed;
 	bool overlapped;			/*--< Sign of intersection with existing entities on the map. */
+	ecs_entity_t hover_entity;
+	bool map_moving;
 } activity_t;
 
 typedef struct AppState {

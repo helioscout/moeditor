@@ -14,7 +14,6 @@
 typedef struct systems_t {
 	ecs_entity_t control;
 	ecs_entity_t actions;
-	ecs_entity_t camera;
 	ecs_entity_t draw;
 	ecs_entity_t activity;
 	ecs_entity_t gui;
@@ -23,6 +22,7 @@ typedef struct systems_t {
 
 void control(ecs_iter_t *iter) {
 	AppState *state = ecs_field(iter, AppState, 0);
+	AppGui *gui = ecs_field(iter, AppGui, 1);
 
 	state->actions = Nothing;
 
@@ -35,9 +35,18 @@ void control(ecs_iter_t *iter) {
 
 	if (IsKeyPressed(KEY_ESCAPE) || IsMouseButtonReleased(MOUSE_RIGHT_BUTTON)) state->actions |= Escape;
 
-	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
-		if (state->screen == EditingWorld) {
+	if (state->screen == EditingWorld) {
+		if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
 			if (state->mode == Adding) state->actions |= AddEntity;
+			else if (state->mode == Silent) {
+				if (state->activity.map_moving) state->activity.map_moving = false;
+			}
+		}
+
+		if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !state->activity.hover_entity &&
+		    !gui->gui_entity->sprite_editing && !is_point_inside_windows(gui, &state->mouse) &&
+			state->mode == Silent) {
+			state->activity.map_moving = true;
 		}
 	}
 	
@@ -75,7 +84,7 @@ void actions(ecs_iter_t *iter) {
 	if (action & AddEntity) {
 		activity_t* activity = &state->activity;
 
-		if (state->activity.allowed) {
+		if (activity->allowed) {
 			bool tag_values[TAGS_MAX_COUNT] = {};
 
 		    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
@@ -84,11 +93,18 @@ void actions(ecs_iter_t *iter) {
 			
 			ecs_entity_t entity = ecs_new(world);
 
-			ecs_set(world, entity, Position, { .x = activity->position.x, .y = activity->position.y });
+			ecs_set(world, entity, Position, {
+				.x = activity->position.x + state->map->position.x,
+				.y = activity->position.y + state->map->position.y });
 			ecs_set(world, entity, Rotation, { .angle = activity->angle });
 			ecs_set(world, entity, Sprite,   { .key = activity->sprite->key, .texture = activity->sprite->texture });
 			ecs_set(world, entity, Tags,     { .values = tag_values });
 		}
+	}
+
+	if (state->activity.map_moving) {
+		Vector2 delta = GetMouseDelta();
+		set_map_position(state, state->map->position.x - delta.x, state->map->position.y - delta.y);
 	}
 	
 	// printf("actions\n");
@@ -102,32 +118,37 @@ void draw(ecs_iter_t *iter) {
 	AppGui *gui = ecs_field(iter, AppGui, 4);
 
 	state->activity.overlapped = false;
+	state->activity.hover_entity = 0;
 
 	for (size_t i = 0; i < (size_t)iter->count; i++) {
+		float x = pos[i].x - state->map->position.x;
+		float y = pos[i].y - state->map->position.y;
 		int width = sprite[i].texture.width;
 		int height = sprite[i].texture.height;
 
+		Rectangle rect = (Rectangle) { .x = x, .y = y, .width = width, .height = height };
+
 		if (rot[i].angle == 0) {
-			DrawTexture(sprite[i].texture, pos[i].x, pos[i].y, WHITE);
+			DrawTexture(sprite[i].texture, x, y, WHITE);
 		} else {
 			DrawTexturePro(
 				sprite[i].texture,
 				(Rectangle) { .x = 0.0f, .y = 0.0f, .width = width, .height = height },
-				(Rectangle) {
-					.x = pos[i].x + width / 2.0f, .y = pos[i].y + height / 2.0f,
-					.width = width, .height = height },
-				(Vector2) { .x = width / 2.0f, .y = height / 2.0f },
+				(Rectangle) { .x = x + width / 2.0f, .y = y + height / 2.0f, .width = width, .height = height },
+				(Vector2)   { .x = width / 2.0f, .y = height / 2.0f },
 				rot[i].angle,
 				WHITE);
 		}
 
 		if (state->mode == Adding) {
 			state->activity.overlapped = state->activity.overlapped || CheckCollisionRecs(
-				(Rectangle) { .x = pos[i].x, .y = pos[i].y, .width = width, .height = height },
+				rect,
 				(Rectangle) {
 					.x = state->activity.position.x, .y = state->activity.position.y,
 					.width = state->activity.sprite->width, .height = state->activity.sprite->height
 				});
+		} else if (state->mode == Silent) {
+			if (CheckCollisionPointRec(state->mouse, rect)) state->activity.hover_entity = iter->entities[i];
 		}
 	}
 }
@@ -144,6 +165,8 @@ void activity(ecs_iter_t *iter) {
 			int height = sprite->height;
 			Rectangle rect = (Rectangle) { .x = pos->x, .y = pos->y, .width = width, .height = height };
 			int angle = atoi(gui->gui_components->angle_text);
+			ecs_entity_t hover_entity = state->activity.hover_entity;
+			bool map_moving = state->activity.map_moving;
 			bool overlapped = state->activity.overlapped;
 			bool allowed = !is_point_inside_windows(gui, pos) && !is_rect_intersect_windows(gui, &rect) &&
 			               /* We need to prevent entity adding on drop down selection click. */
@@ -164,12 +187,14 @@ void activity(ecs_iter_t *iter) {
 					allowed ? WHITE : RED);
 			}
 
-			state->activity = (activity_t) {
-				.position   = *pos,
-				.angle      = angle,
-				.sprite     = sprite,
-				.allowed    = allowed,
-				.overlapped = overlapped
+			state->activity   = (activity_t) {
+				.position     = *pos,
+				.angle        = angle,
+				.sprite       = sprite,
+				.allowed      = allowed,
+				.overlapped   = overlapped,
+				.hover_entity = hover_entity,
+				.map_moving   = map_moving
 			};
 		}
 	}
@@ -231,7 +256,8 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) }
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
 		},
 		.callback = control
 	});

@@ -21,21 +21,25 @@
 #endif
 
 void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
-    GuiSlider((Rectangle) {
+    if (GuiSlider((Rectangle) {
         .x = pos.x + 20 + scroll.x,
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 10 + scroll.y,
         .width = 200,
         .height = 20 },
         "X:", TextFormat("%.0f", state->map->position.x),
-        &state->map->position.x, 0.0f, state->map->width);
+        &state->map->position.x, 0.0f, state->map->width)) {
+        set_map_position(state, state->map->position.x, state->map->position.y);
+    }
 
-    GuiSlider((Rectangle) {
+    if (GuiSlider((Rectangle) {
         .x = pos.x + 20 + scroll.x,
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 40 + scroll.y,
         .width = 200,
         .height = 20 },
         "Y:", TextFormat("%.0f", state->map->position.y),
-        &state->map->position.y, 0.0f, state->map->height);
+        &state->map->position.y, 0.0f, state->map->height)) {
+        set_map_position(state, state->map->position.x, state->map->position.y);
+    }
 
     GuiLabel((Rectangle) {
         .x = pos.x + 5 + scroll.x,
