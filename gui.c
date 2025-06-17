@@ -147,6 +147,7 @@ void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .height = 20 },
         "ADDING SPRITE:",
         &gui->gui_entity->adding)) {
+        if (state->mode == Editing) state->activity.active_entity = 0;
         state->mode = gui->gui_entity->adding ? Adding : Silent;
     }
 

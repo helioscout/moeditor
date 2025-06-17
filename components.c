@@ -70,6 +70,7 @@ typedef struct activity_t {
 	bool allowed;
 	bool overlapped;			/*--< Sign of intersection with existing entities on the map. */
 	ecs_entity_t hover_entity;
+	ecs_entity_t active_entity;
 	bool map_moving;
 } activity_t;
 

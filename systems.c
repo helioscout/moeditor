@@ -38,15 +38,21 @@ void control(ecs_iter_t *iter) {
 	if (state->screen == EditingWorld) {
 		if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
 			if (state->mode == Adding) state->actions |= AddEntity;
-			else if (state->mode == Silent) {
+			else {
 				if (state->activity.map_moving) state->activity.map_moving = false;
 			}
 		}
 
-		if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !state->activity.hover_entity &&
-		    !gui->gui_entity->sprite_editing && !is_point_inside_windows(gui, &state->mouse) &&
-			state->mode == Silent) {
-			state->activity.map_moving = true;
+		if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+			if (!state->activity.hover_entity && !gui->gui_entity->sprite_editing &&
+			    !is_point_inside_windows(gui, &state->mouse)) {
+				if (state->mode != Adding) state->activity.map_moving = true;
+			}
+				
+			if (state->activity.hover_entity && state->mode != Adding) {
+				state->activity.active_entity = state->activity.hover_entity;
+				state->mode = Editing;
+			}
 		}
 	}
 	
@@ -76,9 +82,12 @@ void actions(ecs_iter_t *iter) {
 
 	if (action & Escape) {
 		if (state->mode == Adding) {
-			state->mode = Silent;
 			gui->gui_entity->adding = false;
+		} else if (state->mode == Editing) {
+			state->activity.active_entity = 0;
 		}
+
+		state->mode = Silent;
 	}
 
 	if (action & AddEntity) {
@@ -125,11 +134,20 @@ void draw(ecs_iter_t *iter) {
 		float y = pos[i].y - state->map->position.y;
 		int width = sprite[i].texture.width;
 		int height = sprite[i].texture.height;
+		bool hover = false;
+		bool active = iter->entities[i] == state->activity.active_entity;
 
 		Rectangle rect = (Rectangle) { .x = x, .y = y, .width = width, .height = height };
 
+		if (state->mode != Adding && CheckCollisionPointRec(state->mouse, rect)) {
+			state->activity.hover_entity = iter->entities[i];
+			hover = true;
+		}
+
+		Color tint = hover ? ORANGE : (active ? PURPLE : WHITE);
+
 		if (rot[i].angle == 0) {
-			DrawTexture(sprite[i].texture, x, y, WHITE);
+			DrawTexture(sprite[i].texture, x, y, tint);
 		} else {
 			DrawTexturePro(
 				sprite[i].texture,
@@ -137,7 +155,7 @@ void draw(ecs_iter_t *iter) {
 				(Rectangle) { .x = x + width / 2.0f, .y = y + height / 2.0f, .width = width, .height = height },
 				(Vector2)   { .x = width / 2.0f, .y = height / 2.0f },
 				rot[i].angle,
-				WHITE);
+				tint);
 		}
 
 		if (state->mode == Adding) {
@@ -147,8 +165,6 @@ void draw(ecs_iter_t *iter) {
 					.x = state->activity.position.x, .y = state->activity.position.y,
 					.width = state->activity.sprite->width, .height = state->activity.sprite->height
 				});
-		} else if (state->mode == Silent) {
-			if (CheckCollisionPointRec(state->mouse, rect)) state->activity.hover_entity = iter->entities[i];
 		}
 	}
 }
@@ -166,6 +182,7 @@ void activity(ecs_iter_t *iter) {
 			Rectangle rect = (Rectangle) { .x = pos->x, .y = pos->y, .width = width, .height = height };
 			int angle = atoi(gui->gui_components->angle_text);
 			ecs_entity_t hover_entity = state->activity.hover_entity;
+			ecs_entity_t active_entity = state->activity.active_entity;
 			bool map_moving = state->activity.map_moving;
 			bool overlapped = state->activity.overlapped;
 			bool allowed = !is_point_inside_windows(gui, pos) && !is_rect_intersect_windows(gui, &rect) &&
@@ -187,14 +204,15 @@ void activity(ecs_iter_t *iter) {
 					allowed ? WHITE : RED);
 			}
 
-			state->activity   = (activity_t) {
-				.position     = *pos,
-				.angle        = angle,
-				.sprite       = sprite,
-				.allowed      = allowed,
-				.overlapped   = overlapped,
-				.hover_entity = hover_entity,
-				.map_moving   = map_moving
+			state->activity    = (activity_t) {
+				.position      = *pos,
+				.angle         = angle,
+				.sprite        = sprite,
+				.allowed       = allowed,
+				.overlapped    = overlapped,
+				.hover_entity  = hover_entity,
+				.active_entity = active_entity,
+				.map_moving    = map_moving
 			};
 		}
 	}
