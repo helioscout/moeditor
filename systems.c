@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include <stdio.h>
 
 #include <raylib.h>
 #include <flecs.h>
@@ -17,12 +18,17 @@ typedef struct systems_t {
 	ecs_entity_t draw;
 	ecs_entity_t activity;
 	ecs_entity_t gui;
+	ecs_entity_t editing;
 	ecs_entity_t destroy;
 } systems_t;
 
 void control(ecs_iter_t *iter) {
+	ecs_world_t *world = iter->world;
+
 	AppState *state = ecs_field(iter, AppState, 0);
 	AppGui *gui = ecs_field(iter, AppGui, 1);
+
+	activity_t *activity = &state->activity;
 
 	state->actions = Nothing;
 
@@ -39,21 +45,35 @@ void control(ecs_iter_t *iter) {
 		if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
 			if (state->mode == Adding) state->actions |= AddEntity;
 			else {
-				if (state->activity.map_moving) state->activity.map_moving = false;
+				if (activity->map_moving) activity->map_moving = false;
 			}
 		}
 
 		if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-			if (!state->activity.hover_entity && !gui->gui_entity->sprite_editing &&
+			if (!activity->hover_entity && !gui->gui_entity->sprite_editing &&
 			    !is_point_inside_windows(gui, &state->mouse)) {
-				if (state->mode != Adding) state->activity.map_moving = true;
+				if (state->mode != Adding) activity->map_moving = true;
 			}
 				
-			if (state->activity.hover_entity && state->mode != Adding) {
-				state->activity.active_entity = state->activity.hover_entity;
-				state->mode = Editing;
+			if (activity->hover_entity && activity->hover_entity != activity->active_entity && state->mode != Adding) {
+				if (ecs_is_alive(world, activity->hover_entity)) {
+					ecs_entity_t entity = activity->hover_entity;
+
+					const Position *pos = ecs_get(world, entity, Position);
+					const Rotation *rot = ecs_get(world, entity, Rotation);
+					const Tags *tags = ecs_get(world, entity, Tags);
+
+					set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
+
+					activity->active_entity = entity;
+					state->mode = Editing;
+				} else {
+					activity->hover_entity = 0;
+				}
 			}
 		}
+
+		if (IsKeyPressed(KEY_DELETE) && activity->active_entity) state->actions |= RemoveEntity;
 	}
 	
 	if (IsWindowResized()) {
@@ -62,8 +82,6 @@ void control(ecs_iter_t *iter) {
 	}
 
 	state->mouse = GetMousePosition();
-	
-	// printf("control\n");
 }
 
 void actions(ecs_iter_t *iter) {
@@ -94,7 +112,7 @@ void actions(ecs_iter_t *iter) {
 		activity_t* activity = &state->activity;
 
 		if (activity->allowed) {
-			bool tag_values[TAGS_MAX_COUNT] = {};
+			bool *tag_values = malloc(TAGS_MAX_COUNT * sizeof(bool));
 
 		    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
 		    	tag_values[i] = gui->gui_components->tag_values[i];
@@ -111,12 +129,23 @@ void actions(ecs_iter_t *iter) {
 		}
 	}
 
+	if (action & RemoveEntity) {
+		ecs_entity_t entity = state->activity.active_entity;
+		const Tags *tags = ecs_get(world, entity, Tags);
+		
+		free(tags->values);
+		ecs_delete(world, entity);
+
+		state->activity.active_entity = 0;
+		state->mode = Silent;
+
+		set_gui_components(gui, 0, 0, 0, (bool[TAGS_MAX_COUNT]) {});
+	}
+
 	if (state->activity.map_moving) {
 		Vector2 delta = GetMouseDelta();
 		set_map_position(state, state->map->position.x - delta.x, state->map->position.y - delta.y);
 	}
-	
-	// printf("actions\n");
 }
 
 void draw(ecs_iter_t *iter) {
@@ -223,8 +252,30 @@ void gui(ecs_iter_t *iter) {
 	AppGui *gui = ecs_field(iter, AppGui, 1);
 
 	gui_draw(state, gui);
+}
 
-	// printf("gui\n");
+void editing(ecs_iter_t *iter) {
+	ecs_world_t *world = iter->world;
+
+	AppState *state = ecs_field(iter, AppState, 0);
+	AppGui *gui = ecs_field(iter, AppGui, 1);
+	Action action = state->actions;
+
+	if (action & EditEntity) {
+		ecs_entity_t entity = state->activity.active_entity;
+		Position *pos = ecs_get_mut(world, entity, Position);
+		Rotation *rot = ecs_get_mut(world, entity, Rotation);
+		Tags *tags = ecs_get_mut(world, entity, Tags);
+
+        sscanf(gui->gui_components->x_text, "%d", &pos->x);
+        sscanf(gui->gui_components->y_text, "%d", &pos->y);
+        sscanf(gui->gui_components->angle_text, "%d", &rot->angle);
+        
+	    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
+	    	tags->values[i] = gui->gui_components->tag_values[i];
+	    }
+	}
+	
 }
 
 void destroy(ecs_iter_t *iter) {
@@ -263,8 +314,6 @@ void destroy(ecs_iter_t *iter) {
 		free(settings->db_path);
 		free(settings->assets_path);
 	}
-	
-	// printf("destroy");
 }
 
 systems_t register_systems(ecs_world_t *world) {
@@ -331,6 +380,18 @@ systems_t register_systems(ecs_world_t *world) {
 		.callback = gui
 	});
 
+	ecs_entity_t _editing = ecs_system(world, {
+		.entity = ecs_entity(world, {
+			.name = "editing",
+			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
+		}),
+		.query.terms = {
+			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
+		},
+		.callback = editing
+	});
+
 	ecs_entity_t _destroy = ecs_system(world, {
 		.entity = ecs_entity(world, {
 			.name = "destroy"
@@ -350,6 +411,7 @@ systems_t register_systems(ecs_world_t *world) {
 		.draw		= _draw,
 		.activity	= _activity,
 		.gui		= _gui,
+		.editing	= _editing,
 		.destroy	= _destroy
 	};
 }

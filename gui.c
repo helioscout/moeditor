@@ -204,6 +204,8 @@ void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
             sscanf(gui->gui_components->x_text, "%d", &x);
             x = x > state->map->width ? (int)state->map->width : (x < 0 ? 0 : x);
             sprintf(gui->gui_components->x_text, "%d", x);
+
+            if (state->activity.active_entity) state->actions |= EditEntity;
         }
         
         gui->gui_components->x_editing = !gui->gui_components->x_editing;
@@ -233,6 +235,8 @@ void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
             sscanf(gui->gui_components->y_text, "%d", &y);
             y = y > state->map->height ? (int)state->map->height : (y < 0 ? 0 : y);
             sprintf(gui->gui_components->y_text, "%d", y);
+
+            if (state->activity.active_entity) state->actions |= EditEntity;
         }
         
         gui->gui_components->y_editing = !gui->gui_components->y_editing;
@@ -262,6 +266,8 @@ void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
             sscanf(gui->gui_components->angle_text, "%d", &angle);
             angle = angle > 360 ? 360 : (angle < 0 ? 0 : angle);
             sprintf(gui->gui_components->angle_text, "%d", angle);
+
+            if (state->activity.active_entity) state->actions |= EditEntity;
         }
         
         gui->gui_components->angle_editing = !gui->gui_components->angle_editing;
@@ -281,6 +287,7 @@ void gui_components(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
             .height = 20 },
             TextToUpper(gui->gui_components->tag_names[i]),
             &gui->gui_components->tag_values[i])) {
+            if (state->activity.active_entity) state->actions |= EditEntity;
         }
     }
 }

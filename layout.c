@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdio.h>
+
 #include <raylib.h>
 
 #if !defined(RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT)
@@ -67,4 +69,14 @@ void set_map_position(AppState *state, float x, float y) {
 
 	state->map->position.x = x < 0 ? 0 : x;
 	state->map->position.y = y < 0 ? 0 : y;
+}
+
+void set_gui_components(AppGui *gui, int x, int y, int angle, bool const* tag_values) {
+	sprintf(gui->gui_components->x_text, "%d", x);
+	sprintf(gui->gui_components->y_text, "%d", y);
+	sprintf(gui->gui_components->angle_text, "%d", angle);
+
+    for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
+    	gui->gui_components->tag_values[i] = tag_values[i];
+    }
 }
