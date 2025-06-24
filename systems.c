@@ -84,6 +84,11 @@ void control(ecs_iter_t *iter) {
 			}
 		}
 
+		if (state->mode == Editing) {
+			if (IsKeyDown(KEY_LEFT)) state->actions |= IsKeyDown(KEY_LEFT_CONTROL) ? RotateLeft10 : RotateLeft;
+			if (IsKeyDown(KEY_RIGHT)) state->actions |= IsKeyDown(KEY_LEFT_CONTROL) ? RotateRight10 : RotateRight;
+		}
+
 		if (IsKeyPressed(KEY_DELETE) && activity->active_entity) state->actions |= RemoveEntity;
 	}
 	
@@ -153,6 +158,25 @@ void actions(ecs_iter_t *iter) {
 		set_gui_components(gui, 0, 0, 0, (bool[TAGS_MAX_COUNT]) {});
 	}
 
+	if (action & (RotateLeft | RotateRight | RotateLeft10 | RotateRight10)) {
+		int shift = 0;
+
+		if      (action & RotateLeft)    shift = -1;
+		else if (action & RotateLeft10)  shift = -10;
+		else if (action & RotateRight)   shift = 1;
+		else if (action & RotateRight10) shift = 10;
+		
+		ecs_entity_t entity = state->activity.active_entity;
+		const Position *pos = ecs_get(world, entity, Position);
+		Rotation *rot = ecs_get_mut(world, entity, Rotation);
+		const Tags *tags = ecs_get(world, entity, Tags);
+		int angle = rot->angle + shift;
+
+		rot->angle = angle < 0 ? 360 + angle : (angle > 360 ? angle - 360 : angle);
+		
+		set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
+	}
+
 	if (state->activity.map_moving) {
 		Vector2 delta = GetMouseDelta();
 		set_map_position(state, state->map->position.x - delta.x, state->map->position.y - delta.y);
@@ -178,9 +202,15 @@ void actions(ecs_iter_t *iter) {
 		
 		set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
 	} else if (action & DenyMoving) {
-		Position *pos = ecs_get_mut(world, state->activity.active_entity, Position);
+		ecs_entity_t entity = state->activity.active_entity;
+		Position *pos = ecs_get_mut(world, entity, Position);
+		const Rotation *rot = ecs_get(world, entity, Rotation);
+		const Tags *tags = ecs_get(world, entity, Tags);
+		
 		pos->x = state->activity.start_x;
 		pos->y = state->activity.start_y;
+
+		set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
 	}
 }
 
