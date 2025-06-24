@@ -46,6 +46,11 @@ void control(ecs_iter_t *iter) {
 			if (state->mode == Adding) state->actions |= AddEntity;
 			else {
 				if (activity->map_moving) activity->map_moving = false;
+				
+				if (activity->entity_moving) {
+					if (!activity->allowed) state->actions |= DenyMoving;
+					activity->entity_moving = false;
+				}
 			}
 		}
 
@@ -65,11 +70,17 @@ void control(ecs_iter_t *iter) {
 
 					set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
 
+					activity->start_x = pos->x;
+					activity->start_y = pos->y;
 					activity->active_entity = entity;
 					state->mode = Editing;
 				} else {
 					activity->hover_entity = 0;
 				}
+			}
+
+			if (state->mode == Editing && activity->active_entity == activity->hover_entity) {
+				activity->entity_moving = true;
 			}
 		}
 
@@ -146,18 +157,53 @@ void actions(ecs_iter_t *iter) {
 		Vector2 delta = GetMouseDelta();
 		set_map_position(state, state->map->position.x - delta.x, state->map->position.y - delta.y);
 	}
+
+	if (state->activity.entity_moving) {
+		Vector2 delta = GetMouseDelta();
+		ecs_entity_t entity = state->activity.active_entity;
+		Position *pos = ecs_get_mut(world, entity, Position);
+		const Rotation *rot = ecs_get(world, entity, Rotation);
+		const Sprite *sprite = ecs_get(world, entity, Sprite);
+		const Tags *tags = ecs_get(world, entity, Tags);
+		int width = sprite->texture.width;
+		int height = sprite->texture.height;
+		int x = pos->x + delta.x;
+		int y = pos->y + delta.y;
+
+		if (x + width > state->map->width) x = state->map->width - width;
+		if (y + height > state->map->height) y = state->map->height - height;
+
+		pos->x = x < 0 ? 0 : x;
+		pos->y = y < 0 ? 0 : y;
+		
+		set_gui_components(gui, pos->x, pos->y, rot->angle, tags->values);
+	} else if (action & DenyMoving) {
+		Position *pos = ecs_get_mut(world, state->activity.active_entity, Position);
+		pos->x = state->activity.start_x;
+		pos->y = state->activity.start_y;
+	}
 }
 
 void draw(ecs_iter_t *iter) {
+	ecs_world_t *world = iter->world;
+	
 	const Position *pos = ecs_field(iter, Position, 0);
 	const Rotation *rot = ecs_field(iter, Rotation, 1);
 	const Sprite *sprite = ecs_field(iter, Sprite, 2);
 	AppState *state = ecs_field(iter, AppState, 3);
-	AppGui *gui = ecs_field(iter, AppGui, 4);
+	[[maybe_unused]] AppGui *gui = ecs_field(iter, AppGui, 4);
 
 	state->activity.overlapped = false;
 	state->activity.hover_entity = 0;
 
+	bool moving = state->mode == Editing && state->activity.entity_moving;
+	ecs_entity_t _entity  = moving ? state->activity.active_entity : 0;
+	const Position *_pos  = moving ? ecs_get(world, _entity, Position) : 0;
+	const Sprite *_sprite = moving ? ecs_get(world, _entity, Sprite) : 0;
+	const Rectangle _rect = moving ? (Rectangle) {
+		.x = _pos->x - state->map->position.x, .y = _pos->y - state->map->position.y,
+		.width = _sprite->texture.width, .height = _sprite->texture.height } : (Rectangle) {};
+	
 	for (size_t i = 0; i < (size_t)iter->count; i++) {
 		float x = pos[i].x - state->map->position.x;
 		float y = pos[i].y - state->map->position.y;
@@ -174,6 +220,14 @@ void draw(ecs_iter_t *iter) {
 		}
 
 		Color tint = hover ? ORANGE : (active ? PURPLE : WHITE);
+
+		if (moving) {
+			if (iter->entities[i] != _entity) {
+				bool _overlapped = CheckCollisionRecs(rect, _rect);
+				state->activity.overlapped = state->activity.overlapped || _overlapped;
+				if (_overlapped) tint = RED;
+			} else if (!state->activity.allowed) tint = RED;
+		}
 
 		if (rot[i].angle == 0) {
 			DrawTexture(sprite[i].texture, x, y, tint);
@@ -199,25 +253,35 @@ void draw(ecs_iter_t *iter) {
 }
 
 void activity(ecs_iter_t *iter) {
+	ecs_world_t *world = iter->world;
+
 	AppState *state = ecs_field(iter, AppState, 0);
 	AppGui *gui = ecs_field(iter, AppGui, 1);
 
 	if (state->screen == EditingWorld) {
+		Vector2 *pos = &state->mouse;
+		ecs_entity_t hover_entity = state->activity.hover_entity;
+		ecs_entity_t active_entity = state->activity.active_entity;
+		bool map_moving = state->activity.map_moving;
+		bool entity_moving = state->activity.entity_moving;
+		bool overlapped = state->activity.overlapped;
+		int start_x = state->activity.start_x;
+		int start_y = state->activity.start_y;
+
 		if (state->mode == Adding) {
-			Vector2 *pos = &state->mouse;
 			sprite_t *sprite = get_adding_sprite(gui);
 			int width = sprite->width;
 			int height = sprite->height;
 			Rectangle rect = (Rectangle) { .x = pos->x, .y = pos->y, .width = width, .height = height };
 			int angle = atoi(gui->gui_components->angle_text);
-			ecs_entity_t hover_entity = state->activity.hover_entity;
-			ecs_entity_t active_entity = state->activity.active_entity;
-			bool map_moving = state->activity.map_moving;
-			bool overlapped = state->activity.overlapped;
 			bool allowed = !is_point_inside_windows(gui, pos) && !is_rect_intersect_windows(gui, &rect) &&
 			               /* We need to prevent entity adding on drop down selection click. */
 						   !gui->gui_entity->sprite_editing &&
-						   !overlapped;
+						   !overlapped &&
+						   pos->x > 0 && pos->y > 0 &&
+						   /* Entity couldn't be added outside the world. */
+						   pos->x + state->map->position.x + width < state->map->width &&
+						   pos->y + state->map->position.y + height < state->map->height;
 			
 			if (angle == 0) {
 				DrawTexture(sprite->texture, pos->x, pos->y, allowed ? WHITE : RED);
@@ -239,9 +303,38 @@ void activity(ecs_iter_t *iter) {
 				.sprite        = sprite,
 				.allowed       = allowed,
 				.overlapped    = overlapped,
+				.start_x	   = start_x,
+				.start_y	   = start_y,
 				.hover_entity  = hover_entity,
 				.active_entity = active_entity,
-				.map_moving    = map_moving
+				.map_moving    = map_moving,
+				.entity_moving = entity_moving
+			};
+		} else if (state->mode == Editing) {
+			bool allowed = true;
+			
+			if (entity_moving) {
+				const Position *_pos  = ecs_get(world, active_entity, Position);
+				const Sprite *_sprite = ecs_get(world, active_entity, Sprite);
+				Rectangle _rect = (Rectangle) {
+					.x = _pos->x - state->map->position.x, .y = _pos->y - state->map->position.y,
+					.width = _sprite->texture.width, .height = _sprite->texture.height };
+				
+				allowed = !is_point_inside_windows(gui, pos) &&
+			              !is_rect_intersect_windows(gui, &_rect) &&
+						  !overlapped;
+			}
+
+			state->activity    = (activity_t) {
+				.position      = *pos,
+				.allowed       = allowed,
+				.overlapped    = overlapped,
+				.start_x	   = start_x,
+				.start_y	   = start_y,
+				.hover_entity  = hover_entity,
+				.active_entity = active_entity,
+				.map_moving    = map_moving,
+				.entity_moving = entity_moving
 			};
 		}
 	}

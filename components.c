@@ -15,7 +15,8 @@ typedef enum Action : uint_fast64_t {
 	Escape        = 0b0000000000000000000000000000000000000000000000000000000000001000,
 	AddEntity     = 0b0000000000000000000000000000000000000000000000000000000000010000,
 	RemoveEntity  = 0b0000000000000000000000000000000000000000000000000000000000100000,
-	EditEntity    = 0b0000000000000000000000000000000000000000000000000000000001000000
+	EditEntity    = 0b0000000000000000000000000000000000000000000000000000000001000000,
+	DenyMoving    = 0b0000000000000000000000000000000000000000000000000000000010000000
 } Action;
 
 typedef enum AppScreen {
@@ -71,9 +72,12 @@ typedef struct activity_t {
 	sprite_t* sprite;
 	bool allowed;
 	bool overlapped;			/*--< Sign of intersection with existing entities on the map. */
+	int start_x;				/*--< X position before entity moving.                        */
+	int start_y;				/*--< Y position before entity moving.                        */
 	ecs_entity_t hover_entity;
 	ecs_entity_t active_entity;
 	bool map_moving;
+	bool entity_moving;
 } activity_t;
 
 typedef struct AppState {
