@@ -14,9 +14,10 @@ I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for
 - [sqlite](https://packages.msys2.org/base/mingw-w64-sqlite3): for reading/writing to database;
 - [json-c](https://packages.msys2.org/base/mingw-w64-json-c): for reading/writting settings;
 - [hashmap](https://github.com/tidwall/hashmap.c.git): hash map implementation in C;
-- [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;\
+- [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;
 \
-It has four tool windows inside:\
+\
+<ins>It has four tool windows inside:</ins>\
 \
 **WORLD**. *X* & *Y* coordinate of the top left corner in the global world (map) space.\
 Use this sliders to move your map (maybe sometimes I will implement minimap).\
@@ -51,4 +52,7 @@ But you can move the map with the mouse - left click and drag. To enter this mod
 \
 **Adding**. Activates by *ADDING SPRITE* check box in the *ENTITY* tool window.\
 Current entity sprite will be moved near mouse pointer, if you can't add it in the\
-particular world position (due to its intersection with other sprites), it will be tinited by *red* color.
+particular world position (due to its intersection with other sprites), it will be tinited by *red* color.\
+\
+**Editing**. Select entity by left click (it starts tinted by purple). Such entity is *active*.\
+If the are
