@@ -8,14 +8,14 @@ Editor uses assets and database files from this game.\
 You don't have to compile the editor to run it, all the necessary release files (for windows) are located in the folder **bin**.\
 I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for development in C.\
 \
-**Dependencies**:
-- [raylib](https://packages.msys2.org/base/mingw-w64-raylib): for graphics and user events;
-- [flecs](https://packages.msys2.org/base/mingw-w64-flecs): fast entity component system;
-- [sqlite](https://packages.msys2.org/base/mingw-w64-sqlite3): for reading/writing to database;
-- [json-c](https://packages.msys2.org/base/mingw-w64-json-c): for reading/writting settings;
-- [hashmap](https://github.com/tidwall/hashmap.c.git): hash map implementation in C;
-- [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;
+**Dependencies**:\
 \
+~ [raylib](https://packages.msys2.org/base/mingw-w64-raylib): for graphics and user events;\
+~ [flecs](https://packages.msys2.org/base/mingw-w64-flecs): fast entity component system;\
+~ [sqlite](https://packages.msys2.org/base/mingw-w64-sqlite3): for reading/writing to database;\
+~ [json-c](https://packages.msys2.org/base/mingw-w64-json-c): for reading/writting settings;\
+~ [hashmap](https://github.com/tidwall/hashmap.c.git): hash map implementation in C;\
+~ [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;\
 \
 <ins>It has four tool windows inside:</ins>\
 \
@@ -45,7 +45,7 @@ Drop down with all world saved in the database used for buttons bellow.\
 Button *LOAD WORLD* loads selected world to the editor. All unsaved changes in the current world will be lost.\
 Button *DELETE WORLD* removes selected world from the database.\
 \
-The editor has three mode:\
+<ins>The editor has three mode:</ins>\
 \
 **Silent**. This is an intermediate mode where you cannot edit, add or delete entities.\
 But you can move the map with the mouse - left click and drag. To enter this mode press ESC or right click.\
@@ -55,4 +55,7 @@ Current entity sprite will be moved near mouse pointer, if you can't add it in t
 particular world position (due to its intersection with other sprites), it will be tinited by *red* color.\
 \
 **Editing**. Select entity by left click (it starts tinted by purple). Such entity is *active*.\
-If the are
+If the are active entity editor is in the editing mode. You can edit entity components through\
+*COMPONENTS* tool window. Also you can move the entity by mouse, rotate by *left* & *right* keys,\
+and rotate fast by angle 10 using *ctrl*+(*left/right*) keys pressed. To delete entity press *del* key.\
+\
