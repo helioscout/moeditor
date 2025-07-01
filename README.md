@@ -16,8 +16,9 @@ I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for
 - [hashmap](https://github.com/tidwall/hashmap.c.git): hash map implementation in C;
 - [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;\
 \
-It has four tool windows inside:
-1. **WORLD**. *X* & *Y* coordinate of the top left corner in the global world (map) space.\
+It has four tool windows inside:\
+\
+**WORLD**. *X* & *Y* coordinate of the top left corner in the global world (map) space.\
 Use this sliders to move your map (maybe sometimes I will implement minimap).\
 Also you can move the world using mouse, *left click* on free space and drag it.\
 *NAME* is a world label, stored in the db and used for its selection.\
@@ -26,16 +27,28 @@ Button *SAVE* inserts (updates) current world in the db.\
 Button *CREATE NEW* creates new world. All unsaved changes will be lost.\
 This operation does not affect the world data stored in the database.\
 Button *CLEAR WORLD* jsut clear all entities from the current world.\
-It does not remove anything in the db, you can roll back with loading this world.
-2. **ENTITY**. *ADDING SPRITE* check box switch editor to adding mode when you will add current sprite\
+It does not remove anything in the db, you can roll back with loading this world.\
+\
+**ENTITY**. *ADDING SPRITE* check box switch editor to adding mode when you will add current sprite\
 to the world by left click. *KEYWORD* filter list of sprites bellow to simplify selection and prevent UI overflow.\
 When you select sprite from drop down you will see it and its width & height.\
-This is your current sprite for adding.
-3. **COMPONENTS**. The corresponding *components* and *tags* for the current entity.\
+This is your current sprite for adding.\
+\
+**COMPONENTS**. The corresponding *components* and *tags* for the current entity.\
 Select the entity by left click (to make it active) and change its components.\
-The current *ROTATION* angle and *tags* will also be used for newly added entities.
-4. **CONTROL**. Displays current world (not window) mouse *X* & *Y* position.\
+The current *ROTATION* angle and *tags* will also be used for newly added entities.\
+\
+**CONTROL**. Displays current world (not window) mouse *X* & *Y* position.\
 *AUTO LAYOUT* check box allows to move tool wondows to the left automatically on window resize.\
 Drop down with all world saved in the database used for buttons bellow.\
 Button *LOAD WORLD* loads selected world to the editor. All unsaved changes in the current world will be lost.\
-Button *DELETE WORLD* removes selected world from the database.
+Button *DELETE WORLD* removes selected world from the database.\
+\
+The editor has three mode:\
+\
+**Silent**. This is an intermediate mode where you cannot edit, add or delete entities.\
+But you can move the map with the mouse - left click and drag. To enter this mode press ESC or right click.\
+\
+**Adding**. Activates by *ADDING SPRITE* check box in the *ENTITY* tool window.\
+Current entity sprite will be moved near mouse pointer, if you can't add it in the\
+particular world position (due to its intersection with other sprites), it will be tinited by *red* color.
