@@ -8,13 +8,26 @@ Editor uses assets and database files from this game.\
 You don't have to compile the editor to run it, all the necessary release files (for windows) are located in the folder **bin**.\
 I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for development in C.\
 \
-**Dependencies**:\
+**Dependencies**:
 - [raylib](https://packages.msys2.org/base/mingw-w64-raylib): for graphics and user events;
 - [flecs](https://packages.msys2.org/base/mingw-w64-flecs): fast entity component system;
 - [sqlite](https://packages.msys2.org/base/mingw-w64-sqlite3): for reading/writing to database;
 - [json-c](https://packages.msys2.org/base/mingw-w64-json-c): for reading/writting settings;
 - [hashmap](https://github.com/tidwall/hashmap.c.git): hash map implementation in C;
-- [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;
+- [string](https://github.com/tezc/sc/tree/master/string): for easy string manipulation;\
 \
 It has four tool windows inside:\
-\
+1. **WORLD**. *X* & *Y* coordinate of the top left corner in the global world (map) space.\
+Use this sliders to move your map (maybe sometimes I will implement minimap).\
+Also you can move the world using mouse, *left click* on free space and drag it.\
+*NAME* is a world label, stored in the db and used for its selection.\
+*WIDTH* & *HEIGHT* is the world size in pixels.\
+Button *SAVE* inserts (updates) current world in the db.\
+Button *CREATE NEW* creates new world. All unsaved changes will be lost.\
+This operation does not affect the world data stored in the database.\
+Button *CLEAR WORLD* jsut clear all entities from the current world.\
+It does not remove anything in the db, you can roll back with loading this world.
+2. **ENTITY**. *ADDING SPRITE* check box switch editor to adding mode when you will add current sprite\
+to the world by left click. *KEYWORD* filter list of sprites bellow to simplify selection and prevent UI overflow.\
+When you select sprite from drop down you will see it and its width & height.\
+This is your current sprite for adding.
