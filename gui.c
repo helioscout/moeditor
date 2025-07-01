@@ -68,7 +68,7 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .height = 20 },
         gui->gui_world->width_text, 8, gui->gui_world->width_editing)) {
         if (gui->gui_world->width_editing) {
-            int width;
+            int width = 0;
 
             sscanf(gui->gui_world->width_text, "%d", &width);
             state->map->width = width < 100 ? 100 : width;
@@ -97,7 +97,7 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .height = 20 },
         gui->gui_world->height_text, 8, gui->gui_world->height_editing)) {
         if (gui->gui_world->height_editing) {
-            int height;
+            int height = 0;
 
             sscanf(gui->gui_world->height_text, "%d", &height);
             state->map->height = height < 100 ? 100 : height;
@@ -112,6 +112,30 @@ void gui_world(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
         .width = 20,
         .height = 20 }, "PX");
+
+    if (GuiButton((Rectangle) {
+        .x = pos.x + 10 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 170 + scroll.y,
+        .width = 50,
+        .height = 20 }, "SAVE")) {
+        state->actions |= SaveWorld;
+    }
+
+    if (GuiButton((Rectangle) {
+        .x = pos.x + 70 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 170 + scroll.y,
+        .width = 90,
+        .height = 20 }, "CREATE NEW")) {
+        state->message = WorldCreating;
+    }
+
+    if (GuiButton((Rectangle) {
+        .x = pos.x + 170 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 170 + scroll.y,
+        .width = 100,
+        .height = 20 }, "CLEAR WORLD")) {
+        state->message = WorldClearing;
+    }
 }
 
 void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
@@ -314,6 +338,36 @@ void gui_control(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         &gui->auto_layout)) {
         if (gui->auto_layout) gui->layout(state, gui);
     }
+
+    if (GuiButton((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
+        .width = 125,
+        .height = 20 }, "LOAD WORLD")) {
+        /* We need prevent drop down selection clicks handling. */
+        if (!gui->gui_control->worlds_editing) state->message = WorldLoading;
+    }
+
+    if (GuiButton((Rectangle) {
+        .x = pos.x + 145 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 130 + scroll.y,
+        .width = 125,
+        .height = 20 }, "DELETE WORLD")) {
+        /* We need prevent drop down selection clicks handling. */
+        if (!gui->gui_control->worlds_editing) state->actions |= DeleteWorld;
+    }
+
+    if (GuiDropdownBox((Rectangle) {
+        .x = pos.x + 5 + scroll.x,
+        .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 100 + scroll.y,
+        .width = 265,
+        .height = 20 },
+        gui->gui_control->worlds_count
+            ? TextJoin((const char**)gui->gui_control->world_labels, gui->gui_control->worlds_count, ";")
+            : "",
+        &gui->gui_control->world_index, gui->gui_control->worlds_editing)) {
+        gui->gui_control->worlds_editing = !gui->gui_control->worlds_editing;
+    }
 }
 
 void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content)(AppState*, AppGui*, Vector2, Vector2),
@@ -434,12 +488,100 @@ void gui_window(AppState *state, AppGui *gui, window_t *win, void (*draw_content
 
 void gui_draw(AppState *state, AppGui *gui) {
 	if (state->screen == EditingWorld) {
-		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 170 }, "WORLD");
+		gui_window(state, gui, gui->w_map, gui_world, (Vector2) { .x = 270, .y = 210 },
+		    GuiIconText(ICON_BOX_GRID, "WORLD"));
 		gui_window(state, gui, gui->w_components, gui_components,
-		    (Vector2) { .x = 270, .y = 110 + gui->gui_components->tags_count * 30 }, "COMPONENTS");
-		gui_window(state, gui, gui->w_control, gui_control, (Vector2) { .x = 270, .y = 110 }, "CONTROL");
+		    (Vector2) { .x = 270, .y = 110 + gui->gui_components->tags_count * 30 },
+		    GuiIconText(ICON_GEAR_BIG, "COMPONENTS"));
+		gui_window(state, gui, gui->w_control, gui_control, (Vector2) { .x = 270, .y = 170 },
+		    GuiIconText(ICON_CPU, "CONTROL"));
 		/* We need to draw entity window last because sprite drop down should be visible. */
 		/* In the other case it is overlapped by nearby placed windows.                   */
-		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 }, "ENTITY");
+		gui_window(state, gui, gui->w_entity, gui_entity, (Vector2) { .x = 270, .y = 410 },
+		    GuiIconText(ICON_PLAYER, "ENTITY"));
+
+		if (state->message == WorldLabelExists) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 125.0f, .y = GetScreenHeight() / 2.0f - 65.0f,
+                .width = 250.0f, .height = 130.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD SAVING"),
+                "The world was not saved.\nLabel already exists.", "Ok");
+            
+            if (result == 0 || result == 1) state->message = None;
+		}
+
+		if (state->message == WorldSaved) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
+                .width = 300.0f, .height = 100.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD SAVING"),
+                "The world has been saved successfully.", "Ok");
+            
+            if (result == 0 || result == 1) state->message = None;
+		}
+
+		if (state->message == WorldDeleted) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
+                .width = 300.0f, .height = 100.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD DELETING"),
+                "The world has been deleted successfully.", "Ok");
+            
+            if (result == 0 || result == 1) state->message = None;
+		}
+
+		if (state->message == WorldLoaded) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
+                .width = 300.0f, .height = 100.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD LOADING"),
+                "The world has been loaded successfully.", "Ok");
+            
+            if (result == 0 || result == 1) state->message = None;
+		}
+
+		if (state->message == WorldClearing) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 80.0f,
+                .width = 400.0f, .height = 160.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD CLEARING"),
+                "Do you really want to clean up the world?\n"
+                "All unsaved changes will be lost. This operation\n"
+                " does not affect the world data stored in the database.", "Yes;No");
+
+            if (result >= 0) {
+                state->message = None;
+                if (result == 1) state->actions |= ClearWorld;
+            }
+		}
+
+		if (state->message == WorldCreating) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 80.0f,
+                .width = 400.0f, .height = 160.0f },
+                GuiIconText(ICON_INFO_BOX, "NEW WORLD CREATING"),
+                "Do you really want to create new world?\n"
+                "All unsaved changes will be lost. This operation\n"
+                " does not affect the world data stored in the database.", "Yes;No");
+
+            if (result >= 0) {
+                state->message = None;
+                if (result == 1) state->actions |= CreateWorld;
+            }
+		}
+
+		if (state->message == WorldLoading) {
+            int result = GuiMessageBox((Rectangle) {
+                .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 65.0f,
+                .width = 400.0f, .height = 130.0f },
+                GuiIconText(ICON_INFO_BOX, "WORLD LOADING"),
+                "Do you really want to load the world?\n"
+                "All unsaved changes in the current world will be lost.", "Yes;No");
+
+            if (result >= 0) {
+                state->message = None;
+                if (result == 1) state->actions |= LoadWorld;
+            }
+		}
 	}
 }

@@ -12,8 +12,9 @@
 #include "sprites.c"
 #include "helpers.c"
 #include "layout.c"
+#include "db.c"
 
-static int sql_sprites(void *data, int count, char **fields, char **cols){
+static int sql_sprites(void *data, int count, char **fields, char **cols) {
 	char *key;
 	char *label;
 	char *file_name;
@@ -96,8 +97,8 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	sqlite3_close(db);
 
 	world_t *map = malloc(sizeof(world_t));
-	char *label = malloc(strlen("simple space") + 1);
-	char *keyword = malloc(11);
+	char *label = malloc(101);					/*--< Max world label length (100), also should be set in gui */
+	char *keyword = malloc(11);					/*    as GuiTextBox function textSize argument.               */
 	char *width_text = malloc(8);
 	char *height_text = malloc(8);
 
@@ -122,17 +123,18 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 
 	gui_world_t *gui_world = malloc(sizeof(gui_world_t));
 	gui_entity_t *gui_entity = malloc(sizeof(gui_entity_t));
+	gui_control_t *gui_control = malloc(sizeof(gui_control_t));
 	
 	*w_map = (window_t) {
 		.position	= { .x = 10, .y = 10 },
-		.size		= { .x = 290, .y = 200 },
+		.size		= { .x = 290, .y = 240 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
 	};
 	
 	*w_entity = (window_t) {
-		.position	= { .x = 10, .y = 220 },
+		.position	= { .x = 10, .y = 260 },
 		.size		= { .x = 290, .y = 440 },
 		.minimized	= false,
 		.moving		= false,
@@ -149,7 +151,7 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 	
 	*w_control = (window_t) {
 		.position	= { .x = 310, .y = 160 + gui_components->tags_count * 30 },
-		.size		= { .x = 290, .y = 140 },
+		.size		= { .x = 290, .y = 200 },
 		.minimized	= false,
 		.moving		= false,
 		.resizing	= false
@@ -172,6 +174,14 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.filtered_sprite_keys = {},
 		.filtered_count		  = 0
 	};
+
+	*gui_control = (gui_control_t) {
+		.worlds_editing = false,
+		.world_index    = 0,
+		.world_ids      = {},
+		.world_labels   = {},
+		.worlds_count   = 0
+	};
 	
 	ecs_set_id(world, ecs_id(AppSettings), ecs_id(AppSettings), sizeof(AppSettings), settings);
 	
@@ -184,10 +194,12 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.map		= map,
 		.mouse		= (Vector2) { .x = 0, .y = 0 },
 		.size		= (Vector2) { .x = DISPLAY_WIDTH, .y = DISPLAY_HEIGHT },
-		.activity	= {}
+		.activity	= {},
+		.message	= None
 	});
 
-	ecs_singleton_set(world, AppGui, {
+	AppGui *gui = malloc(sizeof(AppGui));
+	*gui = (AppGui) {
 		.w_map		    = w_map,
 		.w_entity	    = w_entity,
 		.w_components   = w_components,
@@ -195,13 +207,18 @@ void register_resources(ecs_world_t *world, AppSettings *settings, Camera2D *cam
 		.gui_world	    = gui_world,
 		.gui_entity	    = gui_entity,
 		.gui_components = gui_components,
+		.gui_control	= gui_control,
 		.auto_layout	= true,
 		.layout			= gui_layout
-	});
+	};
+
+	ecs_set_id(world, ecs_id(AppGui), ecs_id(AppGui), sizeof(AppGui), gui);
 
 	gui_entity->filtered_count = filter_str(
 		(char**)sprite_keys,
 		gui_entity->filtered_sprite_keys,
 		gui_entity->keyword,
 		sprites_count());
+
+	load_worlds(gui, settings);
 }

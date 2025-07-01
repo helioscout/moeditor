@@ -11,6 +11,7 @@
 #include "sprites.c"
 #include "gui.c"
 #include "layout.c"
+#include "db.c"
 
 typedef struct systems_t {
 	ecs_entity_t control;
@@ -31,6 +32,7 @@ void control(ecs_iter_t *iter) {
 	activity_t *activity = &state->activity;
 
 	state->actions = Nothing;
+	state->mouse = GetMousePosition();
 
 	if (IsKeyDown(KEY_LEFT_CONTROL)) {
 		if (IsKeyPressed(KEY_F)) {
@@ -96,8 +98,6 @@ void control(ecs_iter_t *iter) {
 		state->size = (Vector2) { .x = GetScreenWidth(), .y = GetScreenHeight() };
 		state->actions |= Resize;
 	}
-
-	state->mouse = GetMousePosition();
 }
 
 void actions(ecs_iter_t *iter) {
@@ -271,7 +271,9 @@ void draw(ecs_iter_t *iter) {
 				tint);
 		}
 
-		if (state->mode == Adding) {
+		/* We need to check if mouse pointer is not in windows */
+		/* to prevent error on ADDING SPRITE check box click.  */
+		if (state->mode == Adding && !is_point_inside_windows(gui, &state->mouse)) {
 			state->activity.overlapped = state->activity.overlapped || CheckCollisionRecs(
 				rect,
 				(Rectangle) {
@@ -382,6 +384,7 @@ void editing(ecs_iter_t *iter) {
 
 	AppState *state = ecs_field(iter, AppState, 0);
 	AppGui *gui = ecs_field(iter, AppGui, 1);
+	AppSettings *settings = ecs_field(iter, AppSettings, 2);
 	Action action = state->actions;
 
 	if (action & EditEntity) {
@@ -399,6 +402,29 @@ void editing(ecs_iter_t *iter) {
 	    }
 	}
 	
+	if (action & SaveWorld) save_world(world, state, gui, settings);
+	if (action & DeleteWorld) delete_world(state, gui, settings);
+	/* If world has been saved/deleted in the previous actions, here we load worls list to refresh it. */
+	if (state->actions & LoadWorlds) load_worlds(gui, settings);
+
+	if (action & (ClearWorld | CreateWorld | LoadWorld)) {
+		ecs_iter_t iter = ecs_each(world, Position);
+
+		while (ecs_each_next(&iter)) {
+			for (size_t i = 0; i < (size_t)iter.count; ++i) {
+				ecs_clear(world, iter.entities[i]);
+			}
+		}
+
+		state->activity.active_entity = 0;
+		state->mode = Silent;
+
+		if (action & CreateWorld) {
+			/* In the case of creating new world we need to set current world id to zero. */
+			/* It prevents from updating existing world in db after saving.               */
+			state->map->id = 0;
+		} else if (action & LoadWorld) load_world(world, state, gui, settings);
+	}
 }
 
 void destroy(ecs_iter_t *iter) {
@@ -411,6 +437,10 @@ void destroy(ecs_iter_t *iter) {
 
 		for (size_t i = 0; i < gui->gui_components->tags_count; ++i) {
 			free(gui->gui_components->tag_names[i]);
+		}
+
+		for (size_t i = 0; i < gui->gui_control->worlds_count; ++i) {
+			free(gui->gui_control->world_labels[i]);
 		}
 
 		free(state->map->label);
@@ -433,6 +463,7 @@ void destroy(ecs_iter_t *iter) {
 		free(gui->gui_world);
 		free(gui->gui_entity);
 		free(gui->gui_components);
+		free(gui->gui_control);
 
 		free(settings->db_path);
 		free(settings->assets_path);
@@ -509,8 +540,9 @@ systems_t register_systems(ecs_world_t *world) {
 			.add = ecs_ids(ecs_dependson(EcsOnUpdate))
 		}),
 		.query.terms = {
-			{ .id = ecs_id(AppState), .src.id = ecs_id(AppState) },
-			{ .id = ecs_id(AppGui),	  .src.id = ecs_id(AppGui) }
+			{ .id = ecs_id(AppState),	 .src.id = ecs_id(AppState) },
+			{ .id = ecs_id(AppGui),		 .src.id = ecs_id(AppGui) },
+			{ .id = ecs_id(AppSettings), .src.id = ecs_id(AppSettings) }
 		},
 		.callback = editing
 	});

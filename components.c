@@ -20,7 +20,13 @@ typedef enum Action : uint_fast64_t {
 	RotateLeft    = 0b0000000000000000000000000000000000000000000000000000000100000000,
 	RotateRight   = 0b0000000000000000000000000000000000000000000000000000001000000000,
 	RotateLeft10  = 0b0000000000000000000000000000000000000000000000000000010000000000,
-	RotateRight10 = 0b0000000000000000000000000000000000000000000000000000100000000000
+	RotateRight10 = 0b0000000000000000000000000000000000000000000000000000100000000000,
+	SaveWorld     = 0b0000000000000000000000000000000000000000000000000001000000000000,
+	LoadWorlds    = 0b0000000000000000000000000000000000000000000000000010000000000000,
+	DeleteWorld   = 0b0000000000000000000000000000000000000000000000000100000000000000,
+	ClearWorld    = 0b0000000000000000000000000000000000000000000000001000000000000000,
+	CreateWorld   = 0b0000000000000000000000000000000000000000000000010000000000000000,
+	LoadWorld     = 0b0000000000000000000000000000000000000000000000100000000000000000
 } Action;
 
 typedef enum AppScreen {
@@ -34,6 +40,17 @@ typedef enum EditorMode {
 	Adding,
 	Editing
 } EditorMode;
+
+typedef enum AppMessage {
+	None,
+	WorldLabelExists,
+	WorldSaved,
+	WorldDeleted,
+	WorldClearing,
+	WorldCreating,
+	WorldLoading,
+	WorldLoaded
+} AppMessage;
 
 typedef struct Position {
 	int x;
@@ -94,6 +111,7 @@ typedef struct AppState {
 	Vector2 mouse;				/*--< Current mouse position. */
 	Vector2 size;				/*--< Current window size.    */
 	activity_t activity;
+	AppMessage message;
 } AppState;
 
 typedef struct window_t {
@@ -123,6 +141,14 @@ typedef struct gui_entity_t {
 	size_t filtered_count;
 } gui_entity_t;
 
+typedef struct gui_control_t {
+	bool worlds_editing;
+	int world_index;
+	uint64_t world_ids[WORLDS_MAX_COUNT];
+	char* world_labels[WORLDS_MAX_COUNT];
+	size_t worlds_count;
+} gui_control_t;
+
 typedef struct gui_components_t {
 	char* x_text;
 	char* y_text;
@@ -144,6 +170,7 @@ struct AppGui {
 	gui_world_t* gui_world;
 	gui_entity_t* gui_entity;
 	gui_components_t* gui_components;
+	gui_control_t* gui_control;
 	bool auto_layout;
 	void (*layout)(AppState*, AppGui*);
 };
