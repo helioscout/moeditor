@@ -11,6 +11,7 @@ I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for
 **Dependencies**:\
 \
 ~ [raylib](https://packages.msys2.org/base/mingw-w64-raylib): for graphics and user events;\
+~ [raygui](https://github.com/raysan5/raygui): for immediate-mode gui;
 ~ [flecs](https://packages.msys2.org/base/mingw-w64-flecs): fast entity component system;\
 ~ [sqlite](https://packages.msys2.org/base/mingw-w64-sqlite3): for reading/writing to database;\
 ~ [json-c](https://packages.msys2.org/base/mingw-w64-json-c): for reading/writting settings;\
@@ -75,8 +76,10 @@ Table **entity** unites all components together for an entity instance in the wo
 Diagram (for Navicat Data Modeler), creating and default data sql scripts located in the [db](https://git.sr.ht/~modevstudio/mospace/tree/master/item/db) folder of the game.\
 \
 <ins>settings.json file.</ins>\
-`{
-	"db-path":	  	"..\\mospace\\db\\space.db",
-	"assets-path":	"../mospace/assets/"
-}`
+\
+`{\
+	"db-path":	  	"..\\mospace\\db\\space.db",\
+	"assets-path":	"../mospace/assets/"\
+}`\
+\
 The editor counts on it being located next to the [mospace](https://git.sr.ht/~modevstudio/mospace) game, so relative paths should work.
