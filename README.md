@@ -48,7 +48,7 @@ Button *DELETE WORLD* removes selected world from the database.\
 <ins>The editor has three mode:</ins>\
 \
 **Silent**. This is an intermediate mode where you cannot edit, add or delete entities.\
-But you can move the map with the mouse - left click and drag. To enter this mode press ESC or right click.\
+But you can move the map with the mouse - left click and drag. To enter this mode press *ESC* or right click.\
 \
 **Adding**. Activates by *ADDING SPRITE* check box in the *ENTITY* tool window.\
 Current entity sprite will be moved near mouse pointer, if you can't add it in the\
@@ -56,8 +56,27 @@ particular world position (due to its intersection with other sprites), it will 
 \
 **Editing**. Select entity by left click (it starts tinted by purple). Such entity is *active*.\
 If the are active entity editor is in the editing mode. You can edit entity components through\
-*COMPONENTS* tool window. Also you can move the entity by mouse, rotate by *left* & *right* keys,\
-and rotate fast by angle 10 using *ctrl*+(*left/right*) keys pressed. To delete entity press *del* key.\
+*COMPONENTS* tool window. Also you can move the entity by mouse, rotate by *LEFT* & *RIGHT* keys,\
+and rotate fast by angle 10 using *CTRL*+(*LEFT/RIGHT*) keys pressed. To delete entity press *DEL* key.\
 \
-Use *ctrl*+*f* keys to turn on/off fullscreen mode.\
+Use *CTRL*+*F* keys to turn on/off fullscreen mode.\
 \
+All worlds are stored in SQLite database. Here the structure diagram:\
+\
+![Database diagram](pics/db.png)\
+\
+Table **sprite** is just dictionary of sprites and according file names in the *assets* folder.\
+Table **tags** is a dictionary of all possible tags.\
+Tabke **tag** is set of tags for particular entity. Its field names must reapeat values from *tags* table.\
+Table **world** is collection of all existing worlds.\
+Tables **position** and **rotation** disigned for corresponding components.\
+Table **entity** unites all components together for an entity instance in the world (world_id).\
+\
+Diagram (for Navicat Data Modeler), creating and default data sql scripts located in the [db](https://git.sr.ht/~modevstudio/mospace/tree/master/item/db) folder of the game.\
+\
+<ins>settings.json file.</ins>\
+`{
+	"db-path":	  	"..\\mospace\\db\\space.db",
+	"assets-path":	"../mospace/assets/"
+}`
+The editor counts on it being located next to the [mospace](https://git.sr.ht/~modevstudio/mospace) game, so relative paths should work.
