@@ -59,3 +59,5 @@ If the are active entity editor is in the editing mode. You can edit entity comp
 *COMPONENTS* tool window. Also you can move the entity by mouse, rotate by *left* & *right* keys,\
 and rotate fast by angle 10 using *ctrl*+(*left/right*) keys pressed. To delete entity press *del* key.\
 \
+Use *ctrl*+*f* keys to turn on/off fullscreen mode.\
+\

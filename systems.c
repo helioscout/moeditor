@@ -107,8 +107,23 @@ void actions(ecs_iter_t *iter) {
 	AppGui *gui = ecs_field(iter, AppGui, 1);
 	Action action = state->actions;
 
-	if (action & FullscreenOn)  { ToggleBorderlessWindowed(); state->fullscren = true; }
-	if (action & FullscreenOff) { ToggleBorderlessWindowed(); state->fullscren = false; }
+	if (action & FullscreenOn)  {
+		ToggleBorderlessWindowed();
+		
+		state->fullscren = true;
+		state->size = (Vector2) { .x = GetScreenWidth(), .y = GetScreenHeight() };
+		
+		if (gui->auto_layout) gui->layout(state, gui);
+	}
+	
+	if (action & FullscreenOff) {
+		ToggleBorderlessWindowed();
+
+		state->fullscren = false;
+		state->size = (Vector2) { .x = GetScreenWidth(), .y = GetScreenHeight() };
+		
+		if (gui->auto_layout) gui->layout(state, gui);
+	}
 
 	if (action & Resize && gui->auto_layout) {
 		gui->layout(state, gui);
