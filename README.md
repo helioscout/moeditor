@@ -76,10 +76,10 @@ Table **entity** unites all components together for an entity instance in the wo
 Diagram (for Navicat Data Modeler), creating and default data sql scripts located in the [db](https://git.sr.ht/~modevstudio/mospace/tree/master/item/db) folder of the game.\
 \
 <ins>settings.json file.</ins>\
-```json`
+```json
 {
 	"db-path":	  	"..\\mospace\\db\\space.db",
 	"assets-path":	"../mospace/assets/"
 }
-````
+```
 The editor counts on it being located next to the [mospace](https://git.sr.ht/~modevstudio/mospace) game, so relative paths should work.
