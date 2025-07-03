@@ -52,7 +52,7 @@ Diagram (for Navicat Data Modeler), creating and default data sql scripts locate
 <ins>settings.json file.</ins>
 ```json
 {
-	"db-path":	"..\\mospace\\db\\space.db",
+	"db-path":	"../mospace/db/space.db",
 	"assets-path":	"../mospace/assets/"
 }
 ```

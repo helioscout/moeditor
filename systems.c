@@ -161,11 +161,7 @@ void actions(ecs_iter_t *iter) {
 	}
 
 	if (action & RemoveEntity) {
-		ecs_entity_t entity = state->activity.active_entity;
-		const Tags *tags = ecs_get(world, entity, Tags);
-		
-		free(tags->values);
-		ecs_delete(world, entity);
+		ecs_delete(world, state->activity.active_entity);
 
 		state->activity.active_entity = 0;
 		state->mode = Silent;

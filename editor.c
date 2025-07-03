@@ -7,12 +7,15 @@
 
 #include "components.c"
 #include "systems.c"
+#include "hooks.c"
 #include "loader.c"
 #include "helpers.c"
 #include "gui.c"
 #include "settings.c"
 
 int main() {
+	// ecs_log_set_level(0);
+	
 	ecs_world_t* world = ecs_init();
 	AppSettings settings = load_settings();
 	
@@ -30,6 +33,7 @@ int main() {
 	register_components(world);
 	register_resources(world, &settings, &camera);
 	systems_t sys = register_systems(world);
+	register_hooks(world);
 	
 	while (!WindowShouldClose()) {
 		BeginDrawing();
@@ -44,6 +48,8 @@ int main() {
 
 	ecs_run(world, sys.destroy, 0.0f, NULL);
 	ecs_fini(world);
+	
+	// ecs_log_set_level(-1);
 
 	CloseWindow();
 
