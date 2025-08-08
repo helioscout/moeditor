@@ -377,8 +377,13 @@ static int sql_world(void *data, int count, char **fields, char **cols) {
 	world_t *map = (world_t*)data;
 
 	for (size_t i = 0; i < (size_t)count; i++) {
-		if (strcmp(cols[i], "label") == 0)		 strcpy(map->label, fields[i]);
-		else if (strcmp(cols[i], "width") == 0)  sscanf(fields[i], "%f", &map->width);
+		if (strcmp(cols[i], "label") == 0) {
+			if (map->label) free(map->label);
+			map->label = malloc(strlen(fields[i]) + 1);
+
+			map->label[0] = '\0';
+			strcpy(map->label, fields[i]);
+		} else if (strcmp(cols[i], "width") == 0) sscanf(fields[i], "%f", &map->width);
 		else if (strcmp(cols[i], "height") == 0) sscanf(fields[i], "%f", &map->height);
 	}
 
