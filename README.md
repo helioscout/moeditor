@@ -59,5 +59,3 @@ Diagram (for Navicat Data Modeler), creating and default data sql scripts locate
 The editor counts on it being located next to the [mospace](https://git.sr.ht/~modevstudio/mospace) game, so relative paths should work.
 
 [![Hits](https://hits.sh/sr.ht/~modevstudio/moeditor.svg)](https://hits.sh/sr.ht/~modevstudio/moeditor/)
-[![Liberapay](https://img.shields.io/liberapay/patrons/modev.svg?logo=liberapay)](https://liberapay.com/modev/donate)
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/L3L81NPOT7)
