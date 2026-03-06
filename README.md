@@ -1,4 +1,4 @@
-This is worlds (maps) editor for my space game [mospace](https://git.sr.ht/~modevstudio/mospace). It can be used for adding entities, edit their components & tags, and set some general world properties.\
+This is worlds (maps) editor for my space game [mospace](https://git.sr.ht/~modevstudio/mospace) and [mouniverse](https://sr.ht/~modevstudio/mouniverse). It can be used for adding entities, edit their components & tags, and set some general world properties.\
 \
 ![Screenshot](pics\screen.png)\
 \
