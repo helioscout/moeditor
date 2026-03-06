@@ -1,6 +1,6 @@
 This is worlds (maps) editor for my space game [mospace](https://git.sr.ht/~modevstudio/mospace) and [mouniverse](https://sr.ht/~modevstudio/mouniverse). It can be used for adding entities, edit their components & tags, and set some general world properties.\
 \
-![Screenshot](pics\screen.png)\
+![Screenshot](pics/screen.png)\
 \
 For installing/cloning this project you should also clone [mospace](https://git.sr.ht/~modevstudio/mospace) project beside it. Editor uses assets and database files from this game. You don't have to compile the editor to run it, all the necessary release files (for windows) are located in the folder **bin**.\
 \
