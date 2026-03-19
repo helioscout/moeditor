@@ -1,8 +1,8 @@
-This is worlds (maps) editor for my space game [mospace](https://github.com/moscout/mospace) and [mouniverse](https://github.com/moscout/mouniverse). It can be used for adding entities, edit their components & tags, and set some general world properties.\
+This is worlds (maps) editor for my space game [mospace](https://sr.ht/~helioscout/mospace) and [mouniverse](https://sr.ht/~helioscout/mouniverse). It can be used for adding entities, edit their components & tags, and set some general world properties.\
 \
 ![Screenshot](pics/screen.png)\
 \
-For installing/cloning this project you should also clone [mospace](https://github.com/moscout/mospace) project beside it. Editor uses assets and database files from this game. You don't have to compile the editor to run it, all the necessary release files (for windows) are located in the folder **bin**.\
+For installing/cloning this project you should also clone [mospace](https://sr.ht/~helioscout/mospace) project beside it. Editor uses assets and database files from this game. You don't have to compile the editor to run it, all the necessary release files (for windows) are located in the folder **bin**.\
 \
 I am using [MSYS2](https://www.msys2.org/) for managing libraries that I use for development in C.\
 \
@@ -47,7 +47,7 @@ Table **world** is collection of all existing worlds.\
 Tables **position** and **rotation** designed for corresponding components.\
 Table **entity** unites all components together for an entity instance in the world (world_id).\
 \
-Diagram (for Navicat Data Modeler), creating and default data sql scripts located in the [db](https://github.com/moscout/mospace/tree/master/db) folder of the game.\
+Diagram (for Navicat Data Modeler), creating and default data sql scripts located in the `db` folder of the game.\
 \
 <ins>settings.json file.</ins>
 ```json
@@ -56,4 +56,4 @@ Diagram (for Navicat Data Modeler), creating and default data sql scripts locate
 	"assets-path":	"../mospace/assets/"
 }
 ```
-The editor counts on it being located next to the [mospace](https://github.com/moscout/mospace) game, so relative paths should work.
+The editor counts on it being located next to the [mospace](https://sr.ht/~helioscout/mospace) game, so relative paths should work.
