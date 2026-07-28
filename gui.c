@@ -202,7 +202,7 @@ void gui_entity(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .y = pos.y + RAYGUI_WINDOWBOX_STATUSBAR_HEIGHT + 70 + scroll.y,
         .width = 265,
         .height = 20 },
-        TextJoin(gui->gui_entity->filtered_count ? (const char**)gui->gui_entity->filtered_sprite_keys : sprite_keys,
+        TextJoin(gui->gui_entity->filtered_count ? (char**)gui->gui_entity->filtered_sprite_keys : sprite_keys,
                  gui->gui_entity->filtered_count ? gui->gui_entity->filtered_count : sprites_count(), ";"),
         &gui->gui_entity->sprite_index, gui->gui_entity->sprite_editing)) {
         gui->gui_entity->sprite_editing = !gui->gui_entity->sprite_editing;
@@ -363,7 +363,7 @@ void gui_control(AppState *state, AppGui *gui, Vector2 pos, Vector2 scroll) {
         .width = 265,
         .height = 20 },
         gui->gui_control->worlds_count
-            ? TextJoin((const char**)gui->gui_control->world_labels, gui->gui_control->worlds_count, ";")
+            ? TextJoin((char**)gui->gui_control->world_labels, gui->gui_control->worlds_count, ";")
             : "",
         &gui->gui_control->world_index, gui->gui_control->worlds_editing)) {
         gui->gui_control->worlds_editing = !gui->gui_control->worlds_editing;
@@ -501,53 +501,63 @@ void gui_draw(AppState *state, AppGui *gui) {
 		    GuiIconText(ICON_PLAYER, "ENTITY"));
 
 		if (state->message == WorldLabelExists) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 125.0f, .y = GetScreenHeight() / 2.0f - 65.0f,
                 .width = 250.0f, .height = 130.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD SAVING"),
-                "The world was not saved.\nLabel already exists.", "Ok");
+                "The world was not saved.\nLabel already exists.", "Ok", &result);
             
             if (result == 0 || result == 1) state->message = None;
 		}
 
 		if (state->message == WorldSaved) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
                 .width = 300.0f, .height = 100.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD SAVING"),
-                "The world has been saved successfully.", "Ok");
+                "The world has been saved successfully.", "Ok", &result);
             
             if (result == 0 || result == 1) state->message = None;
 		}
 
 		if (state->message == WorldDeleted) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
                 .width = 300.0f, .height = 100.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD DELETING"),
-                "The world has been deleted successfully.", "Ok");
+                "The world has been deleted successfully.", "Ok", &result);
             
             if (result == 0 || result == 1) state->message = None;
 		}
 
 		if (state->message == WorldLoaded) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 150.0f, .y = GetScreenHeight() / 2.0f - 50.0f,
                 .width = 300.0f, .height = 100.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD LOADING"),
-                "The world has been loaded successfully.", "Ok");
+                "The world has been loaded successfully.", "Ok", &result);
             
             if (result == 0 || result == 1) state->message = None;
 		}
 
 		if (state->message == WorldClearing) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 80.0f,
                 .width = 400.0f, .height = 160.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD CLEARING"),
                 "Do you really want to clean up the world?\n"
                 "All unsaved changes will be lost. This operation\n"
-                " does not affect the world data stored in the database.", "Yes;No");
+                " does not affect the world data stored in the database.", "Yes;No", &result);
 
             if (result >= 0) {
                 state->message = None;
@@ -556,13 +566,15 @@ void gui_draw(AppState *state, AppGui *gui) {
 		}
 
 		if (state->message == WorldCreating) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 80.0f,
                 .width = 400.0f, .height = 160.0f },
                 GuiIconText(ICON_INFO_BOX, "NEW WORLD CREATING"),
                 "Do you really want to create new world?\n"
                 "All unsaved changes will be lost. This operation\n"
-                " does not affect the world data stored in the database.", "Yes;No");
+                " does not affect the world data stored in the database.", "Yes;No", &result);
 
             if (result >= 0) {
                 state->message = None;
@@ -571,12 +583,14 @@ void gui_draw(AppState *state, AppGui *gui) {
 		}
 
 		if (state->message == WorldLoading) {
-            int result = GuiMessageBox((Rectangle) {
+            int result;
+
+            GuiMessageBox((Rectangle) {
                 .x = GetScreenWidth() / 2.0f - 200.0f, .y = GetScreenHeight() / 2.0f - 65.0f,
                 .width = 400.0f, .height = 130.0f },
                 GuiIconText(ICON_INFO_BOX, "WORLD LOADING"),
                 "Do you really want to load the world?\n"
-                "All unsaved changes in the current world will be lost.", "Yes;No");
+                "All unsaved changes in the current world will be lost.", "Yes;No", &result);
 
             if (result >= 0) {
                 state->message = None;

@@ -13,7 +13,7 @@
 
 struct hashmap *map_sprites;
 
-const char* sprite_keys[SPRITES_MAX_COUNT] = {};
+char* sprite_keys[SPRITES_MAX_COUNT] = {};
 
 int sprite_compare(const void *a, const void *b, [[maybe_unused]] void *data) {
 	const sprite_t *sa = a;

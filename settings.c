@@ -4,34 +4,35 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <json-c/json.h>
-
+#include "ini.c"
 #include "components.c"
 
-AppSettings load_settings() {
-	json_object *root = json_object_from_file("settings.json");
-
-	if (!root) {
-		printf("Couldn't load settings.json.\n");
+void check_ini_value(const char* value, const char* message) {
+	if (!value) {
+		printf(message);
 		exit(EXIT_FAILURE);
 	}
+}
 
-	json_object *obj_db_path = json_object_object_get(root, "db-path");
-	json_object *obj_assets_path = json_object_object_get(root, "assets-path");
+AppSettings load_settings() {
+	ini_t* config = ini_load("settings.ini");
 
-	char const* str_db_path = json_object_get_string(obj_db_path);
-	char const* str_assets_path = json_object_get_string(obj_assets_path);
-
-	char* db_path = malloc(strlen(str_db_path) + 1);
-	char* assets_path = malloc(strlen(assets_path) + 1);
+	const char* ini_db_path = ini_get(config, "database", "path");
+	check_ini_value(ini_db_path, "Couldn't load database path from settings.ini.\n");
+	
+	const char* ini_assets_path = ini_get(config, "assets", "path");
+	check_ini_value(ini_db_path, "Couldn't load assets path from settings.ini.\n");
+	
+	char* db_path = malloc(strlen(ini_db_path) + 1);
+	char* assets_path = malloc(strlen(ini_assets_path) + 1);
 
 	db_path[0] = '\0';
 	assets_path[0] = '\0';
 
-	strcpy(db_path, str_db_path);
-	strcpy(assets_path, str_assets_path);
+	strcpy(db_path, ini_db_path);
+	strcpy(assets_path, ini_assets_path);
 	
-	json_object_put(root);
+	ini_free(config);
 
 	return (AppSettings) {
 		.db_path = db_path,
